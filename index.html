@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>桃園市楊光國中 115 學年度【行動方程式】課程總覽儀表板</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261228_v5">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261228_v6">
   <script src="assets/js/qrcode.min.js"></script>
 
 <style id="pinGatekeeperStyle">
@@ -135,12 +135,12 @@
       </p>
 
       <div class="dispatch-controls">
-                <select id="selectDispatchWeek" class="form-control" style="font-weight: 600; font-size: 1.05rem;">
-          <optgroup label="⚡ 期末彈性整合專區（推薦選用）">
+                        <select id="selectDispatchWeek" class="form-control" style="font-weight: 600; font-size: 1.05rem;">
+          <optgroup label="⚡ 彈性整合專區（趕進度／期末推薦選用）">
             <option value="sprint.html" selected data-title="⚡ 【整合版 1】心得＋Podcast 整合版（專書閱讀心得 × AI Podcast）">⚡ 【整合版 1】心得＋Podcast 整合版 (閱讀心得單 × NotebookLM)</option>
             <option value="sprint-review.html" data-title="🎧 【整合版 2】Podcast 展演＋單週互評版（1～8 組全員互評）">🎧 【整合版 2】Podcast 展演＋單週互評版 (1～8 組互評與票選)</option>
           </optgroup>
-          <optgroup label="📚 本學期各週學習單（第 1～10 週）">
+          <optgroup label="📚 核心單元（第 1～10 週）">
             <option value="week1.html" data-title="第 1 週：美麗的海岸線——還原自然">【第 1 週】美麗的海岸線——還原自然 (老外淨灘)</option>
             <option value="week2.html" data-title="第 2 週：美麗的海岸線——台灣海底垃圾">【第 2 週】美麗的海岸線——台灣海底垃圾 (幽靈捕撈)</option>
             <option value="week3.html" data-title="第 3 週：環保無國界——雨林·生存臨界點">【第 3 週】環保無國界——雨林·生存臨界點 (消失的國界)</option>
@@ -150,7 +150,14 @@
             <option value="week8.html" data-title="第 8 週：還我安靜的環境——噪音對生態環境的影響">【第 8 週】還我安靜的環境——噪音對生態環境的影響</option>
             <option value="week9.html" data-title="第 9 週：還我安靜的環境——噪音對生態環境的影響之『分享會』">【第 9 週】還我安靜的環境——噪音對生態環境的影響之『分享會』</option>
             <option value="week10.html" data-title="第 10 週：與自然有約——專書閱讀">【第 10 週】與自然有約——專書閱讀</option>
-                                                                      </optgroup>
+          </optgroup>
+          <optgroup label="📖 與自然有約・完整 5 週共讀發表版（第 11～15 週｜時間充裕時選用）">
+            <option value="week11.html" data-title="第 11 週：與自然有約——專書共讀與角色分工">【第 11 週】與自然有約——專書共讀與角色分工</option>
+            <option value="week12.html" data-title="第 12 週：與自然有約之『小組會議（一）』——專書拆解與觀點萃取">【第 12 週】與自然有約之『小組會議（一）』——專書拆解與觀點萃取</option>
+            <option value="week13.html" data-title="第 13 週：與自然有約之『小組會議（二）』——創意發表策劃與彩排演練">【第 13 週】與自然有約之『小組會議（二）』——創意發表策劃與彩排演練</option>
+            <option value="week14.html" data-title="第 14 週：與自然有約之『小組發表會（場次一）』">【第 14 週】與自然有約之『小組發表會（場次一）』</option>
+            <option value="week15.html" data-title="第 15 週：與自然有約之『小組發表會（場次二）』＆ 共讀總策展">【第 15 週】與自然有約之『小組發表會（場次二）』＆ 共讀總策展</option>
+          </optgroup>
         </select>
 
         <button type="button" class="btn-dispatch" onclick="handleGenerateDispatchQR()">
@@ -356,6 +363,88 @@
 
     </div>
 
+    <!-- 📖 與自然有約：完整 5 週共讀發表版（第 11～15 週） -->
+    <h2 style="font-size: 1.45rem; font-weight: 800; color: #475569; margin: 2.2rem 0 0.5rem;">📖 與自然有約：完整 5 週共讀發表版（第 11～15 週｜進度充裕學年選用）</h2>
+    <p style="color: #64748B; font-size: 0.94rem; margin-bottom: 1.1rem;">若遇段考、連假或調課導致進度較趕，請改用最上方「⚡ 彈性整合專區（2 張整合版）」；若學期時間充裕，則可直接選用以下完整 5 週版本。</p>
+    <div class="week-grid">
+
+      <!-- Week 11 -->
+      <div class="week-card" style="border-style: dashed; border-color: #CBD5E1;">
+        <div>
+          <span class="week-badge" style="background: #F1F5F9; color: #475569;">第 11 週 (完整版)</span>
+          <h3 class="week-card-title">與自然有約——專書共讀與角色分工</h3>
+          <p class="week-card-desc">確立小組共讀專書架構，認領團隊四角角色（組長、紀錄、視覺、發表），精讀章節萃取靈魂金句。</p>
+        </div>
+        <div class="week-card-footer">
+          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week11.html') + '?reset=1', '【第 11 週】與自然有約——專書共讀與角色分工')">
+            📱 派卷 QR Code
+          </button>
+          <a href="week11.html" class="btn-card-action">進入填寫 ➔</a>
+        </div>
+      </div>
+
+      <!-- Week 12 -->
+      <div class="week-card" style="border-style: dashed; border-color: #CBD5E1;">
+        <div>
+          <span class="week-badge" style="background: #F1F5F9; color: #475569;">第 12 週 (完整版)</span>
+          <h3 class="week-card-title">與自然有約之『小組會議（一）』——專書拆解與觀點萃取</h3>
+          <p class="week-card-desc">運用 ORID 焦點思維拆解專書核心篇章，梳理 3 大發表核心論點骨架，實質推進角色職責。</p>
+        </div>
+        <div class="week-card-footer">
+          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week12.html') + '?reset=1', '【第 12 週】與自然有約之『小組會議（一）』——專書拆解與觀點萃取')">
+            📱 派卷 QR Code
+          </button>
+          <a href="week12.html" class="btn-card-action">進入填寫 ➔</a>
+        </div>
+      </div>
+
+      <!-- Week 13 -->
+      <div class="week-card" style="border-style: dashed; border-color: #CBD5E1;">
+        <div>
+          <span class="week-badge" style="background: #F1F5F9; color: #475569;">第 13 週 (完整版)</span>
+          <h3 class="week-card-title">與自然有約之『小組會議（二）』——創意發表策劃與彩排演練</h3>
+          <p class="week-card-desc">4 分鐘發表黃金時間精算，全員登台責任簽核，組內走位實測計時彩排與自檢微調。</p>
+        </div>
+        <div class="week-card-footer">
+          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week13.html') + '?reset=1', '【第 13 週】與自然有約之『小組會議（二）』——創意發表策劃與彩排演練')">
+            📱 派卷 QR Code
+          </button>
+          <a href="week13.html" class="btn-card-action">進入填寫 ➔</a>
+        </div>
+      </div>
+
+      <!-- Week 14 -->
+      <div class="week-card" style="border-style: dashed; border-color: #CBD5E1;">
+        <div>
+          <span class="week-badge" style="background: #F1F5F9; color: #475569;">第 14 週 (完整版)</span>
+          <h3 class="week-card-title">與自然有約之『小組發表會（場次一）』</h3>
+          <p class="week-card-desc">第 1～4 組正式登場展演，第 5～8 組擔任評審觀察員，平板即時給星互評與深度提問。</p>
+        </div>
+        <div class="week-card-footer">
+          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week14.html') + '?reset=1', '【第 14 週】與自然有約之『小組發表會（場次一）』')">
+            📱 派卷 QR Code
+          </button>
+          <a href="week14.html" class="btn-card-action">進入填寫 ➔</a>
+        </div>
+      </div>
+
+      <!-- Week 15 -->
+      <div class="week-card" style="border-style: dashed; border-color: #CBD5E1;">
+        <div>
+          <span class="week-badge" style="background: #F1F5F9; color: #475569;">第 15 週 (完整版)</span>
+          <h3 class="week-card-title">與自然有約之『小組發表會（場次二）』＆ 共讀總策展</h3>
+          <p class="week-card-desc">第 5～8 組壓軸展演，全班票選最想借閱生態好書與最佳默契團隊，擬定生活綠色行動宣言。</p>
+        </div>
+        <div class="week-card-footer">
+          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week15.html') + '?reset=1', '【第 15 週】與自然有約之『小組發表會（場次二）』＆ 共讀總策展')">
+            📱 派卷 QR Code
+          </button>
+          <a href="week15.html" class="btn-card-action">進入填寫 ➔</a>
+        </div>
+      </div>
+
+    </div>
+
     <!-- 全站統一版權與研發宣告頁尾 -->
 <footer class="platform-copyright-footer" style="margin-top: 50px; padding: 26px 16px; text-align: center; color: var(--text-muted, var(--text-sub, #64748b)); font-size: 0.88rem; border-top: 1px dashed rgba(100, 116, 139, 0.25); line-height: 1.8;">
   <div style="font-weight: 800; font-size: 0.95rem; margin-bottom: 3px;">🧬 國中生物課堂數位互動教學平台</div>
@@ -366,7 +455,7 @@
 </footer>
   </div>
 
-  <script src="assets/js/common.js?v=20261228_v5"></script>
+  <script src="assets/js/common.js?v=20261228_v6"></script>
   <script>
     let currentDispatchTargetUrl = "";
     let currentDispatchTitle = "";
