@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【行動方程式】整合版 1：專書閱讀心得 × AI Podcast</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261228_v4" />
+  <script src="assets/js/qrcode.min.js"></script>
+  <style>
+    :root {
+      --sp-primary: #0f4c81;
+      --sp-primary-light: #e8f1f8;
+      --sp-accent: #e67e22;
+      --sp-accent-light: #fdf2e9;
+      --sp-purple: #7c3aed;
+      --sp-purple-light: #f3e8ff;
+      --sp-success: #16a34a;
+      --sp-success-bg: #dcfce7;
+      --sp-warn: #d97706;
+      --sp-warn-bg: #fef3c7;
+      --sp-danger: #dc2626;
+      --sp-danger-bg: #fee2e2;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .sprint-hero {
+      background: linear-gradient(135deg, #0f4c81 0%, #1b6ca8 65%, #0d9488 100%);
+      color: #fff;
+      padding: 1.5rem 1.6rem;
+      border-radius: 16px;
+      margin-bottom: 1rem;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(15, 76, 129, 0.18);
+    }
+    .sprint-hero .school-tag {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+    .sprint-hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .sprint-hero p {
+      margin: 0;
+      font-size: 0.98rem;
+      opacity: 0.95;
+    }
+
+    .tip-bar {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 0.7rem 1rem;
+      margin-bottom: 1.1rem;
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .traffic-guard-box {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      color: #9a3412;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .sp-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 14px rgba(15, 76, 129, 0.06);
+      border: 1px solid #e2e8f0;
+      border-left: 6px solid var(--sp-primary);
+    }
+    .sp-card.accent { border-left-color: var(--sp-accent); }
+    .sp-card.green { border-left-color: var(--sp-success); }
+    .sp-card h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.22rem;
+      color: var(--sp-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .sp-card.accent h2 { color: #b45309; }
+    .sp-card.green h2 { color: #15803d; }
+
+    .sp-row-book {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+    }
+    .sp-field { margin-bottom: 1.15rem; }
+    .sp-field:last-child { margin-bottom: 0; }
+    .sp-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      font-size: 0.98rem;
+      color: #0f172a;
+    }
+    .req { color: var(--sp-danger); margin-left: 2px; }
+    .warn-inline { color: #dc2626; font-weight: 800; font-size: 0.86rem; }
+    .sp-hint {
+      font-size: 0.88rem;
+      color: #64748b;
+      margin: 0 0 0.45rem;
+      line-height: 1.45;
+    }
+    .sp-input, .sp-select, .sp-textarea {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 0.62rem 0.8rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 16px;
+      font-family: inherit;
+      background: #fff;
+      color: #1e293b;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .sp-textarea { resize: vertical; line-height: 1.6; }
+    .sp-input:focus, .sp-select:focus, .sp-textarea:focus {
+      outline: none;
+      border-color: var(--sp-primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+    }
+    .field-error {
+      border-color: var(--sp-danger) !important;
+      background: #fff5f5 !important;
+    }
+
+    /* 書目搜尋輔助列 */
+    .lookup-box {
+      background: var(--sp-primary-light);
+      border: 1.5px dashed #7aa7cf;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .lookup-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .lookup-row input { flex: 1; min-width: 200px; }
+    #lookupResults {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .book-result-item {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 0.6rem 0.85rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .book-result-item:hover { background: #f0f9ff; border-color: var(--sp-primary); }
+    .book-result-pick {
+      background: var(--sp-primary);
+      color: #fff;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* 引導句型按鈕群組 */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .chip-btn {
+      background: var(--sp-accent-light);
+      color: #9a3412;
+      border: 1px solid #fdba74;
+      border-radius: 999px;
+      padding: 0.3rem 0.72rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip-btn:hover { background: var(--sp-accent); color: #fff; border-color: var(--sp-accent); }
+    .chip-random {
+      background: var(--sp-purple-light);
+      color: var(--sp-purple);
+      border: 1.5px solid #c4b5fd;
+    }
+    .chip-random:hover { background: var(--sp-purple); color: #fff; border-color: var(--sp-purple); }
+
+    .counter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.35rem;
+      font-size: 0.86rem;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    .badge-warn { background: var(--sp-warn-bg); color: var(--sp-warn); }
+    .badge-ok { background: var(--sp-success-bg); color: var(--sp-success); }
+    .badge-over { background: #e0f2fe; color: #0369a1; }
+    .badge-danger { background: var(--sp-danger-bg); color: var(--sp-danger); }
+
+    .radio-group {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .radio-box {
+      flex: 1;
+      min-width: 240px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      background: #f8fafc;
+      font-size: 0.94rem;
+    }
+    .radio-box:has(input:checked) {
+      border-color: var(--sp-primary);
+      background: var(--sp-primary-light);
+    }
+    .radio-box input { margin-right: 0.4rem; width: 1.1rem; height: 1.1rem; vertical-align: middle; }
+
+    .btn-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 0.8rem;
+    }
+    .sp-btn, .sp-btn-link {
+      border: none;
+      border-radius: 10px;
+      padding: 0.68rem 1.05rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+    .sp-btn:active, .sp-btn-link:active { transform: scale(0.98); }
+    .sp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .sp-btn-primary { background: var(--sp-primary); color: #fff; }
+    .sp-btn-accent { background: var(--sp-accent); color: #fff; }
+    .sp-btn-purple { background: var(--sp-purple); color: #fff; padding: 0.4rem 0.85rem; font-size: 0.85rem; border-radius: 999px; }
+    .sp-btn-success { background: var(--sp-success); color: #fff; }
+    .sp-btn-dark { background: #334155; color: #fff; }
+    .sp-btn-outline { background: #fff; color: var(--sp-primary); border: 2px solid var(--sp-primary); }
+    .sp-btn-danger-outline { background: #fff; color: var(--sp-danger); border: 1.5px solid #fca5a5; padding: 0.45rem 0.9rem; font-size: 0.88rem; }
+
+    #previewBox {
+      background: var(--sp-primary-light);
+      border: 1.5px dashed var(--sp-primary);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+      margin-top: 0.85rem;
+      min-height: 85px;
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+
+    .footer-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.8rem;
+      font-size: 0.86rem;
+      color: #64748b;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    /* 大字照抄模式（使用獨立 class 避免與 style.css .modal-content 衝突） */
+    .copy-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      z-index: 1200;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .copy-modal-backdrop.open { display: block; }
+    .copy-modal-card {
+      max-width: 780px;
+      margin: 16px auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.3);
+      text-align: left;
+    }
+    .copy-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .copy-block {
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .copy-block-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--sp-primary);
+      margin-bottom: 6px;
+    }
+    .copy-block-text {
+      font-size: 1.32rem;
+      line-height: 1.75;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .copy-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      background: #eff6ff;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1.06rem;
+    }
+
+    /* 1:1 學校閱讀心得單列印版 */
+    #printSheet { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #000 !important;
+      }
+      .navbar, .no-print, .modal-overlay, .copy-modal-backdrop, #submittedNoticeBanner, footer, #btnNextStudentInline {
+        display: none !important;
+      }
+      #printSheet {
+        display: block !important;
+        width: 100%;
+        font-family: "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif;
+        color: #000;
+      }
+      .p-stub { font-size: 11pt; margin-bottom: 4px; }
+      .p-stub-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12pt;
+        font-weight: 700;
+        margin: 6px 0 8px;
+        padding-right: 40px;
+      }
+      .p-tear-line {
+        border-top: 1.5px dashed #000;
+        text-align: center;
+        position: relative;
+        margin: 10px 0 12px;
+      }
+      .p-tear-line span {
+        background: #fff;
+        padding: 0 8px;
+        font-size: 9.5pt;
+        position: relative;
+        top: -9px;
+      }
+      .p-title {
+        text-align: center;
+        font-size: 18pt;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin: 0 0 12px;
+      }
+      .p-book-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 12px;
+        table-layout: fixed;
+      }
+      .p-book-table td {
+        border: 1.5px solid #000;
+        padding: 6px 8px;
+        vertical-align: middle;
+        font-size: 11.5pt;
+      }
+      .p-book-label {
+        width: 34px;
+        text-align: center;
+        font-weight: 700;
+        line-height: 1.25;
+        background: #f8f8f8;
+      }
+      .p-box-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 10px;
+      }
+      .p-box-table td {
+        border: 1.5px solid #000;
+        padding: 8px 10px;
+        vertical-align: top;
+      }
+      .p-q-title { font-size: 11.5pt; font-weight: 700; margin-bottom: 6px; }
+      .p-q-ans { font-size: 12pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+      .p-h1 { height: 42mm; }
+      .p-h2 { height: 48mm; }
+      .p-h3 { height: 48mm; }
+      .p-h4 { height: 32mm; }
+      .p-footer { font-size: 10.5pt; line-height: 1.5; margin-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="navbar no-print">
+    <a href="index.html" class="navbar-brand">
+      <span>🌱 行動方程式</span>
+      <span class="navbar-badge">⚡ 心得＋Podcast 整合版</span>
+    </a>
+    <div class="nav-actions">
+      <button type="button" class="btn-nav btn-nav-qr" onclick="showCurrentPageQrModal()">📱 投影派卷 QR Code</button>
+      <span id="saveStatus" class="save-status">💾 本地暫存安全</span>
+      <a href="index.html" class="btn-nav">🏠 回課程首頁</a>
+    </div>
+  </header>
+
+  <div class="container no-print">
+    <div class="sprint-hero">
+      <div class="school-tag">桃園市楊光國民中學 115 學年度第一學期 彈性學習課程【行動方程式】</div>
+      <h1>⚡ 【整合版 1】專書閱讀心得 × AI Podcast</h1>
+      <p>一魚兩吃｜寫完這 4 格＝學校閱讀心得單（16～20 優點）＋ NotebookLM 雙人 Podcast 素材！</p>
+    </div>
+
+    <div class="tip-bar">
+      <span>🎤 <strong>iPad 加速秘訣：</strong>點鍵盤右下角「麥克風」直接用說的輸入，改錯字只要 1 分鐘！</span>
+      <span>💾 所有打字內容自動暫存本機，斷網也不怕遺失</span>
+    </div>
+
+    <!-- 隱藏欄位：同步送入 Google 試算表方便老師一鍵產生全組 Podcast -->
+    <input type="hidden" id="podcastScript" name="podcastScript" value="" />
+    <input type="hidden" id="q1CharCount" name="q1CharCount" value="0" />
+
+    <!-- 1. 基本資料與書目資訊 -->
+    <section class="sp-card card">
+      <h2>1. 基本資料與書目資訊（對應紙本抽獎聯與書目欄）</h2>
+
+      <div class="student-bar" style="margin-bottom: 1.1rem;">
+        <div class="form-group">
+          <label class="form-label required" for="studentClass">班級</label>
+          <select id="studentClass" class="form-control" required>
+            <option value="" disabled selected>載入中...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label required" for="studentSeat">座號</label>
+          <select id="studentSeat" class="form-control" required>
+            <option value="" disabled selected>載入中...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label required" for="studentName">姓名 <span class="warn-inline">（⚠️ 填寫錯誤將酌扣成績）</span></label>
+          <input type="text" id="studentName" class="form-control" placeholder="請填寫真實姓名（如：陳小美）" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label required" for="studentGroup">組別</label>
+          <select id="studentGroup" class="form-control" required>
+            <option value="" disabled selected>載入中...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="traffic-guard-box">
+        🚦 <strong>防斷網秘訣：</strong>同組若看同一本書，只要派<strong>「組長 1 台平板」</strong>查書或開 HyRead 就好，其他組員直接照填書名，全班才不會同時擠進網站被踢出去！
+      </div>
+
+      <!-- 書目自動查詢小幫手（免扣老師任何容量，免費公開書目 API） -->
+      <div class="lookup-box">
+        <label class="sp-label" for="bookSearch">🔍 書目自動查詢小幫手（輸入書名或 ISBN 幫你查作者、出版社與 ISBN）</label>
+        <p class="sp-hint">免登入、不扣老師容量；若查不到或網路塞車，<strong>先填「書名」就能開始寫心得並送出</strong>，其他欄位等抄紙本前再補上即可！</p>
+        <div class="lookup-row">
+          <input type="text" id="bookSearch" class="sp-input" placeholder="例如：氣候緊急時代 或 978..." />
+          <button type="button" id="lookupBtn" class="sp-btn sp-btn-primary" onclick="lookupBook()">🔍 自動查書</button>
+        </div>
+        <div id="lookupMsg" class="sp-hint" style="margin-top:0.4rem; margin-bottom:0;"></div>
+        <div id="lookupResults"></div>
+      </div>
+
+      <div class="sp-row-book sp-field">
+        <div>
+          <label class="sp-label" for="bookTitle">書名<span class="req">*</span></label>
+          <input type="text" id="bookTitle" class="sp-input" placeholder="例如：氣候緊急時代" required />
+        </div>
+        <div>
+          <label class="sp-label" for="bookAuthor">作者（建議填寫，不卡交卷）</label>
+          <input type="text" id="bookAuthor" class="sp-input" placeholder="查得到自動帶入，暫缺可先留空" />
+        </div>
+        <div>
+          <label class="sp-label" for="bookPublisher">出版社（建議填寫，不卡交卷）</label>
+          <input type="text" id="bookPublisher" class="sp-input" placeholder="查得到自動帶入，暫缺可先留空" />
+        </div>
+      </div>
+      <div class="sp-row-book sp-field">
+        <div>
+          <label class="sp-label" for="bookIsbn">ISBN（建議填寫，抄紙本前補齊）</label>
+          <input type="text" id="bookIsbn" class="sp-input" placeholder="如 978..." />
+        </div>
+        <div>
+          <label class="sp-label" for="bookSr">SR 值（若知道請填上）</label>
+          <input type="text" id="bookSr" class="sp-input" placeholder="查無資料可留白" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 學校閱讀心得單 4 大格 -->
+    <section class="sp-card accent">
+      <h2>
+        <span>2. 閱讀心得四格填空（24 種不撞款句型，記得把「＿＿＿」改成自己的話！）</span>
+        <button type="button" class="sp-btn sp-btn-purple" onclick="randomizeAllTemplates()">🎲 四格一鍵隨機抽句型</button>
+      </h2>
+      <p class="sp-hint" style="margin-bottom:0.9rem;">💡 <strong>防撞文小技巧：</strong>同組同學請各自挑不同按鈕，或點紫色「🎲 隨機抽一句」，寫出來保證獨一無二！</p>
+
+      <!-- 第 1 格 -->
+      <div class="sp-field">
+        <label class="sp-label" for="q1">◆ 第 1 格｜請將這本書的內容，用自己的話以 50–100 字摘要寫出：<span class="req">*</span></label>
+        <div class="chip-group" id="chips-q1"></div>
+        <textarea id="q1" class="sp-textarea" rows="3" placeholder="點上方任一按鈕帶入開頭，或直接用自己的話寫出 50–100 字摘要..." required></textarea>
+        <div class="counter-row">
+          <span id="q1Badge" class="badge badge-warn">目前 0 字（需 50–100 字）</span>
+          <span id="q1BlankWarn" class="badge badge-danger" style="display:none;">⚠️ 還有「＿＿＿」還沒改掉喔！</span>
+        </div>
+      </div>
+
+      <!-- 第 2 格 -->
+      <div class="sp-field">
+        <label class="sp-label" for="q2">◆ 第 2 格｜我要分享、推薦、介紹這本書給大家的原因是甚麼？（請適時加入修辭技巧具體描述自身感受）<span class="req">*</span></label>
+        <div class="chip-group" id="chips-q2"></div>
+        <textarea id="q2" class="sp-textarea" rows="3" placeholder="試著加入譬喻、設問、排比、擬人、映襯或誇飾，寫出你的感受與推薦對象..." required></textarea>
+        <div class="counter-row">
+          <span id="q2Count" class="sp-hint" style="margin:0;">目前 0 字</span>
+          <span id="q2BlankWarn" class="badge badge-danger" style="display:none;">⚠️ 還有「＿＿＿」還沒改掉喔！</span>
+        </div>
+      </div>
+
+      <!-- 第 3 格 -->
+      <div class="sp-field">
+        <label class="sp-label" for="q3">◆ 第 3 格｜我的發現推論（推測文中情節可能發展方向，或與自己現在生活經驗的對照）<span class="req">*</span></label>
+        <div class="chip-group" id="chips-q3"></div>
+        <textarea id="q3" class="sp-textarea" rows="3" placeholder="想想這本書跟你的校園、家庭或日常習慣有什麼關係？如果不改變未來會怎樣？" required></textarea>
+        <div class="counter-row">
+          <span id="q3Count" class="sp-hint" style="margin:0;">目前 0 字</span>
+          <span id="q3BlankWarn" class="badge badge-danger" style="display:none;">⚠️ 還有「＿＿＿」還沒改掉喔！</span>
+        </div>
+      </div>
+
+      <!-- 第 4 格 -->
+      <div class="sp-field">
+        <label class="sp-label" for="q4">◆ 第 4 格｜我看完這本書，想要問作者一個問題：<span class="req">*</span></label>
+        <p class="sp-hint">小提醒：問跟書中內容、反方觀點或未來解方有關的問題，圖推師更愛，AI Podcast 聊起來也超精彩！</p>
+        <div class="chip-group" id="chips-q4"></div>
+        <textarea id="q4" class="sp-textarea" rows="2" placeholder="輸入你想問作者的問題..." required></textarea>
+        <div class="counter-row">
+          <span id="q4Count" class="sp-hint" style="margin:0;">目前 0 字</span>
+          <span id="q4BlankWarn" class="badge badge-danger" style="display:none;">⚠️ 還有「＿＿＿」還沒改掉喔！</span>
+        </div>
+      </div>
+
+      <!-- 輸出雙模式按鈕 -->
+      <div class="btn-row">
+        <button type="button" class="sp-btn sp-btn-accent" onclick="updatePreview()">✨ 預覽 AI Podcast 素材</button>
+        <button type="button" class="sp-btn sp-btn-outline" onclick="copyPodcastScript()">📋 一鍵複製（貼 NotebookLM）</button>
+        <button type="button" class="sp-btn sp-btn-dark" onclick="openCopyModal()">📝 大字照抄模式（抄紙本）</button>
+        <button type="button" class="sp-btn sp-btn-success" onclick="printSchoolSheet()">🖨️ 1:1 列印心得單</button>
+      </div>
+
+      <div id="previewBox">填完上面 4 格後，按「✨ 預覽 AI Podcast 素材」可查看含 90～120 秒繁中電台指令的完整稿；按「📝 大字照抄模式」可放大文字方便抄進學校紙本心得單！</div>
+    </section>
+
+    <!-- 3. 小組 Podcast 製作方式與正式送出 -->
+    <section class="sp-card green">
+      <h2>3. 小組 Podcast 製作方式與正式交卷</h2>
+      <p class="sp-hint">
+        💡 <strong>重要提醒：</strong>閱讀心得<strong>每人交一張</strong>拿優點；若學校帳號無法開啟 NotebookLM，<strong>只要全組同學都按下方按鈕送出</strong>，老師後台就能一鍵彙整全組心得幫你們生成雙人 Podcast！
+      </p>
+      <div class="radio-group sp-field">
+        <label class="radio-box">
+          <input type="radio" name="podcastMode" value="NotebookLM AI 雙人 Podcast" checked />
+          <strong>軌道 A：NotebookLM AI 雙人 Podcast（主力推薦）</strong><br />
+          <span class="sp-hint">複製上方素材貼入 NotebookLM 生成 90～120 秒繁中語音（或由老師後台統一彙整生成）</span>
+        </label>
+        <label class="radio-box">
+          <input type="radio" name="podcastMode" value="iPad 真人錄音對談" />
+          <strong>軌道 B：iPad 真人錄音對談（自由加分）</strong><br />
+          <span class="sp-hint">用 iPad「語音備忘錄」錄製 60～90 秒雙人聊書電台</span>
+        </label>
+      </div>
+
+      <div class="submit-section" style="margin: 1.4rem 0 0.5rem;">
+        <button type="button" id="submitBtn" class="btn-submit" onclick="handleSprintSubmit()">🚀 送出「心得＋Podcast 整合學習單」</button>
+      </div>
+    </section>
+
+    <!-- 4. 下節課銜接 -->
+    <section class="sp-card">
+      <h2>4. 下一節課：好書 Podcast 展演與單週互評</h2>
+      <p class="sp-hint">提早完成心得與送出的同學，請先抄寫學校紙本心得單（投入 3F 圖書館收取箱），也可以先預覽下節課的互評單：</p>
+      <div class="btn-row">
+        <a class="sp-btn-link sp-btn-primary" href="sprint-review.html">🎧 前往【整合版 2】Podcast 展演＋單週互評版 ➔</a>
+      </div>
+      <div class="footer-tools">
+        <span>📌 紙本心得單請交給小老師收齊，統一投入 3F 圖書館收取箱拿 16～20 優點！</span>
+        <button type="button" class="sp-btn sp-btn-danger-outline" onclick="startFreshWorksheet('11-13整合')">🗑️ 換下一位同學（清除重填）</button>
+      </div>
+    </section>
+
+    <!-- 頁尾快捷清空鈕（交卷後自動顯示） -->
+    <div style="text-align:center; margin-top: 1rem;">
+      <button id="btnNextStudentInline" type="button" class="btn-submit" hidden onclick="startFreshWorksheet('11-13整合')" style="background:#DC2626; max-width:380px;">
+        🔄 換下一位同學（清空平板）
+      </button>
+    </div>
+  </div>
+
+  <!-- 大字照抄模式視窗 -->
+  <div id="copyModal" class="copy-modal-backdrop no-print" onclick="if(event.target===this) closeCopyModal()">
+    <div class="copy-modal-card">
+      <div class="copy-modal-header">
+        <h2 style="margin:0; color:#0f4c81;">📝 紙本心得單「大字照抄模式」</h2>
+        <button type="button" class="sp-btn sp-btn-dark" onclick="closeCopyModal()">✖ 關閉回到填寫畫面</button>
+      </div>
+      <div id="copyModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 1:1 學校閱讀心得單 A4 列印區 -->
+  <div id="printSheet">
+    <div class="p-stub">
+      自本學期起，聊書心得單批閱完畢後會蓋上圖書館戳章，請將此聯撕下投入 3F 圖書館參與期末抽獎！
+    </div>
+    <div class="p-stub-info">
+      <span>班級：<span id="pCls"></span></span>
+      <span>座號：<span id="pSeat"></span></span>
+      <span>姓名：<span id="pName"></span></span>
+    </div>
+    <div class="p-tear-line">
+      <span>批閱完畢後會蓋上圖書館戳章再撕下，投入 3F 圖書館摸彩箱</span>
+    </div>
+
+    <div class="p-title">桃園市立楊光國民中小學國中部閱讀心得單</div>
+
+    <table class="p-book-table">
+      <tr>
+        <td class="p-book-label">書<br>名</td>
+        <td id="pBookTitle" style="width:24%;"></td>
+        <td class="p-book-label">作<br>者</td>
+        <td id="pBookAuthor" style="width:16%;"></td>
+        <td class="p-book-label">出<br>版<br>社</td>
+        <td id="pBookPublisher" style="width:16%;"></td>
+        <td class="p-book-label">I<br>S<br>B<br>N</td>
+        <td id="pBookIsbn" style="width:16%; font-size:10pt; word-break:break-all;"></td>
+        <td class="p-book-label">SR<br>值</td>
+        <td id="pBookSr" style="width:8%; text-align:center;"></td>
+      </tr>
+    </table>
+
+    <table class="p-box-table">
+      <tr>
+        <td class="p-h1">
+          <div class="p-q-title">◆請將這本書的內容，用自己的話以 50–100 字摘要寫出：</div>
+          <div class="p-q-ans" id="pQ1"></div>
+        </td>
+      </tr>
+      <tr>
+        <td class="p-h2">
+          <div class="p-q-title">◆我要分享、推薦、介紹這本書給大家的原因是甚麼？（請適時加入修辭技巧具體描述自身感受）</div>
+          <div class="p-q-ans" id="pQ2"></div>
+        </td>
+      </tr>
+      <tr>
+        <td class="p-h3">
+          <div class="p-q-title">◆我的發現推論（推測文中情節可能發展方向，或與自己現在生活經驗的對照）</div>
+          <div class="p-q-ans" id="pQ3"></div>
+        </td>
+      </tr>
+      <tr>
+        <td class="p-h4">
+          <div class="p-q-title">◆我看完這本書，想要問作者一個問題：</div>
+          <div class="p-q-ans" id="pQ4"></div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="p-footer">
+      完成後，請直接投入 3F 圖書館閱讀心得收取箱內，經圖推師審核通過者，個人即可獲得 16~20 個優點，並協助班級獲取聊書獎章乙枚。
+    </div>
+  </div>
+
+  <script src="assets/js/common.js?v=20261228_v4"></script>
+  <script>
+    const WEEK_ID = '11-13整合';
+    const BOOK_CACHE_PREFIX = 'action115_book_cache_';
+
+    // 24 種不撞款引導句型庫（每格 6 種）
+    const TEMPLATES = {
+      q1: [
+        { label: "📘 主軸＋章節", text: "《{BOOK}》主要在探討＿＿＿議題。我讀了其中「＿＿＿」這個章節，裡面提到＿＿＿，讓我了解到＿＿＿。" },
+        { label: "📖 故事案例", text: "這本書介紹了＿＿＿。書中讓我印象最深的真實案例是＿＿＿，這清楚說明了＿＿＿。" },
+        { label: "📊 危機數據", text: "在《{BOOK}》裡，作者用數據指出＿＿＿正面臨＿＿＿的危機，其中「＿＿＿」這一段更點出＿＿＿。" },
+        { label: "🔄 反差認知", text: "原本我以為＿＿＿，但讀完《{BOOK}》才發現，書中透過＿＿＿的例子告訴我們，原來＿＿＿。" },
+        { label: "🔍 因果關係", text: "這本書說明了人類平常＿＿＿的行為，如何一步步導致＿＿＿的後果；作者在書中特別提醒我們＿＿＿。" },
+        { label: "💡 尋找解方", text: "面對越來越嚴重的＿＿＿問題，《{BOOK}》除了分析現況，更介紹了＿＿＿的方法，讓我知道改變其實可以從＿＿＿開始。" }
+      ],
+      q2: [
+        { label: "✨ 譬喻法", text: "讀完這一段，我覺得＿＿＿就像＿＿＿一樣，讓我感到很＿＿＿。我想把這本書推薦給＿＿＿，因為＿＿＿。" },
+        { label: "❓ 設問法", text: "難道我們真的要等到＿＿＿才後悔嗎？這本書的觀點讓我很震撼，我想推薦給＿＿＿，因為＿＿＿。" },
+        { label: "🔥 排比法", text: "這本書不但讓我學到＿＿＿，而且讓我發現＿＿＿，更讓我決定把這本書推薦給＿＿＿！" },
+        { label: "🗣️ 擬人法", text: "看著書裡的描述，＿＿＿彷彿正在默默向人類＿＿＿，讓我既心疼又反思。推薦給＿＿＿一起來傾聽它的聲音。" },
+        { label: "⚖️ 映襯對比", text: "一邊是人類追求一時的＿＿＿，另一邊卻是自然界承受＿＿＿的代價，強烈的對比讓我印象深刻，因此推薦給＿＿＿。" },
+        { label: "💥 誇飾感嘆", text: "讀到書中＿＿＿那一段，我的心彷彿被重重敲了一記，久久說不出話！這麼發人深省的好書，一定要推薦給＿＿＿。" }
+      ],
+      q3: [
+        { label: "🌱 日常＋行動", text: "對照我平常的生活，我發現自己其實也常＿＿＿。如果大家都不改變，我推測未來可能會＿＿＿；所以從明天開始，我可以試著＿＿＿。" },
+        { label: "🔮 10年後推論", text: "看完書裡的現象，我推測如果十年內大家還是不改善＿＿＿，未來的環境與人類生活可能會變成＿＿＿。這提醒了我平常要＿＿＿。" },
+        { label: "🏫 校園觀察", text: "這本書讓我聯想到我們在學校＿＿＿的時候，大家常忽略＿＿＿。如果全校同學都能一起改善，我推測校園會變得＿＿＿。" },
+        { label: "🏠 家庭日常", text: "回想我們家平常＿＿＿的習慣，其實跟書裡提到的問題很像！我決定回家跟家人分享這本書，並提議一起試著＿＿＿。" },
+        { label: "🦋 蝴蝶效應", text: "以前總覺得少做一件小事沒關係，但讀完書我推論，如果每個人每天都多做一點＿＿＿，累積起來就會造成＿＿＿的大改變。" },
+        { label: "⚖️ 方便與取捨", text: "生活中我們常在「方便」與「友善環境」之間拉鋸，對照自身經驗我發現＿＿＿。未來遇到選擇時，我會優先考慮＿＿＿。" }
+      ],
+      q4: [
+        { label: "🏫 問校園行動", text: "身為國中生，除了書裡提到的方法，我們在校園裡還能怎麼做來改善＿＿＿呢？" },
+        { label: "🌍 問最新現況", text: "這本書出版到現在，書中提到的＿＿＿問題，現在有因為大家的努力變好，還是變得更嚴重呢？" },
+        { label: "🔍 問深入影響", text: "看到書中提到＿＿＿我很好奇，如果我們改用＿＿＿的方法，會不會反而造成另一種意想不到的影響？" },
+        { label: "🎬 問創作背後", text: "想請問作者，您在蒐集這本書的資料時，哪一個關於＿＿＿的真實案例最讓您感到衝擊或難忘？" },
+        { label: "🤔 問反方說服", text: "如果身邊有人覺得「改善＿＿＿太麻煩了，而且跟我無關」，您會用哪一句話或哪個例子來說服他呢？" },
+        { label: "🚀 問未來解方", text: "您認為在未來十年內，有沒有可能出現新的科技或生活模式，徹底解決書中提到的＿＿＿難題？" }
+      ]
+    };
+
+    const lastPickedIdx = { q1: -1, q2: -1, q3: -1, q4: -1 };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+    function countChars(str) { return (str || '').replace(/\s+/g, '').length; }
+    function hasUnfilledBlank(str) { return /＿{2,}|_{2,}/.test(str || ''); }
+    function cleanText(str) {
+      return (str || '').trim().replace(/。{2,}/g, '。').replace(/！{2,}/g, '！').replace(/？{2,}/g, '？');
+    }
+
+    function renderTemplateChips() {
+      ['q1', 'q2', 'q3', 'q4'].forEach(fieldId => {
+        const container = document.getElementById('chips-' + fieldId);
+        container.innerHTML = '';
+
+        const rndBtn = document.createElement('button');
+        rndBtn.type = 'button';
+        rndBtn.className = 'chip-btn chip-random';
+        rndBtn.textContent = '🎲 隨機抽一句';
+        rndBtn.onclick = () => pickRandomTemplate(fieldId, true);
+        container.appendChild(rndBtn);
+
+        TEMPLATES[fieldId].forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          btn.textContent = item.label;
+          btn.onclick = () => applyTemplate(fieldId, item.text, true);
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    function pickRandomTemplate(fieldId, askConfirm) {
+      const list = TEMPLATES[fieldId];
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * list.length);
+      } while (idx === lastPickedIdx[fieldId] && list.length > 1);
+      lastPickedIdx[fieldId] = idx;
+      applyTemplate(fieldId, list[idx].text, askConfirm);
+    }
+
+    function randomizeAllTemplates() {
+      const hasAny = ['q1', 'q2', 'q3', 'q4'].some(id => document.getElementById(id).value.trim() !== '');
+      if (hasAny && !confirm('部分格子已經有文字了，確定要四格全部重新隨機抽句型嗎？')) return;
+      ['q1', 'q2', 'q3', 'q4'].forEach(id => pickRandomTemplate(id, false));
+    }
+
+    function applyTemplate(fieldId, tpl, askConfirm = true) {
+      const el = document.getElementById(fieldId);
+      const book = document.getElementById('bookTitle').value.trim() || '這本書';
+      const filledTpl = tpl.replace(/\{BOOK\}/g, book);
+      if (askConfirm && el.value.trim() !== '') {
+        if (!confirm('框內已經有文字了，要換成這個引導句型嗎？')) return;
+      }
+      el.value = filledTpl;
+      if (askConfirm) el.focus();
+      updateCounters();
+      saveDraft(WEEK_ID);
+    }
+
+    function updateCounters() {
+      const q1Val = document.getElementById('q1').value;
+      const q1Len = countChars(q1Val);
+      const q1Badge = document.getElementById('q1Badge');
+      if (q1Len < 50) {
+        q1Badge.className = 'badge badge-warn';
+        q1Badge.textContent = `目前 ${q1Len} 字（還差 ${50 - q1Len} 字達標 50–100 字）`;
+      } else if (q1Len <= 100) {
+        q1Badge.className = 'badge badge-ok';
+        q1Badge.textContent = `目前 ${q1Len} 字 ✅ 剛好符合 50–100 字規定！`;
+      } else {
+        q1Badge.className = 'badge badge-over';
+        q1Badge.textContent = `目前 ${q1Len} 字（超過 100 字囉，建議微調精簡）`;
+      }
+
+      ['q1', 'q2', 'q3', 'q4'].forEach(id => {
+        const el = document.getElementById(id);
+        const warn = document.getElementById(id + 'BlankWarn');
+        const hasBlank = hasUnfilledBlank(el.value);
+        warn.style.display = hasBlank ? 'inline-block' : 'none';
+        el.classList.toggle('field-error', hasBlank);
+        if (id !== 'q1') {
+          document.getElementById(id + 'Count').textContent = `目前 ${countChars(el.value)} 字`;
+        }
+      });
+
+      const q1CountEl = document.getElementById('q1CharCount');
+      if (q1CountEl) q1CountEl.value = String(q1Len);
+    }
+
+    function renderBookResults(items, msgEl, boxEl) {
+      boxEl.innerHTML = '';
+      if (!items || items.length === 0) {
+        msgEl.textContent = '查不到這本書的公開資料，請直接手動填寫「書名」即可先開始寫心得！';
+        return;
+      }
+      msgEl.textContent = '找到以下結果，點「帶入」自動填寫（若與實體書不同可手動修改）：';
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'book-result-item';
+        div.innerHTML = `
+          <div>
+            <strong>${escapeHtml(item.title)}</strong><br />
+            <span style="color:#64748b;">作者：${escapeHtml(item.authors || '無')} ｜ 出版社：${escapeHtml(item.publisher || '無')} ｜ ISBN：${escapeHtml(item.isbn || '無')}</span>
+          </div>
+          <span class="book-result-pick">帶入</span>
+        `;
+        div.onclick = () => {
+          if (item.title) document.getElementById('bookTitle').value = item.title;
+          if (item.authors) document.getElementById('bookAuthor').value = item.authors;
+          if (item.publisher) document.getElementById('bookPublisher').value = item.publisher;
+          if (item.isbn) document.getElementById('bookIsbn').value = item.isbn;
+          boxEl.innerHTML = '';
+          msgEl.textContent = '✅ 已自動帶入書目資訊！（SR 值若未知可留白）';
+          saveDraft(WEEK_ID);
+        };
+        boxEl.appendChild(div);
+      });
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // 書目自動查詢（快取 + Google Books + Open Library 雙援備援，完全免費不扣老師容量）
+    let lookupCooldown = false;
+    async function lookupBook() {
+      const q = document.getElementById('bookSearch').value.trim() || document.getElementById('bookTitle').value.trim();
+      const msg = document.getElementById('lookupMsg');
+      const box = document.getElementById('lookupResults');
+      const btn = document.getElementById('lookupBtn');
+
+      if (!q) {
+        msg.textContent = '請先輸入書名或 ISBN 再按查詢喔！';
+        return;
+      }
+      if (lookupCooldown) return;
+
+      // 先查本地快取，減少對外部 API 的重複請求
+      const cacheKey = BOOK_CACHE_PREFIX + q.toLowerCase();
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            renderBookResults(parsed, msg, box);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      lookupCooldown = true;
+      btn.disabled = true;
+      btn.textContent = '查詢中...';
+      msg.textContent = '正在搜尋公開書目資料...';
+      box.innerHTML = '';
+
+      let normalized = [];
+      try {
+        const isIsbn = /^[\d-]{10,17}$/.test(q.replace(/\s/g, ''));
+        const queryStr = isIsbn ? `isbn:${q.replace(/[-\s]/g, '')}` : q;
+        const res = await fetchWithTimeout(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(queryStr)}&maxResults=4&langRestrict=zh-TW`, 6000);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.items && data.items.length > 0) {
+            normalized = data.items.map(it => {
+              const info = it.volumeInfo || {};
+              const ids = info.industryIdentifiers || [];
+              const isbn13 = ids.find(x => x.type === 'ISBN_13');
+              const isbn10 = ids.find(x => x.type === 'ISBN_10');
+              return {
+                title: info.title || '',
+                authors: (info.authors || []).join('、'),
+                publisher: info.publisher || '',
+                isbn: (isbn13 || isbn10 || {}).identifier || ''
+              };
+            });
+          }
+        }
+      } catch (e) {}
+
+      // 若 Google Books 查無或 429 忙碌，自動備援查詢 Open Library
+      if (normalized.length === 0) {
+        try {
+          const olRes = await fetchWithTimeout(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=4`, 6000);
+          if (olRes.ok) {
+            const olData = await olRes.json();
+            if (olData.docs && olData.docs.length > 0) {
+              normalized = olData.docs.map(doc => ({
+                title: doc.title || '',
+                authors: (doc.author_name || []).slice(0, 2).join('、'),
+                publisher: (doc.publisher || [])[0] || '',
+                isbn: (doc.isbn || [])[0] || ''
+              }));
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (normalized.length > 0) {
+        try { localStorage.setItem(cacheKey, JSON.stringify(normalized)); } catch (e) {}
+        renderBookResults(normalized, msg, box);
+      } else {
+        msg.textContent = '⚠️ 暫時查不到或網路較忙碌，請先手動填寫「書名」即可開始寫心得並送出，其他欄位抄紙本前再補！';
+      }
+
+      setTimeout(() => {
+        lookupCooldown = false;
+        btn.disabled = false;
+        btn.textContent = '🔍 自動查書';
+      }, 2500);
+    }
+
+    function getFormData() {
+      const modeEl = document.querySelector('input[name="podcastMode"]:checked');
+      return {
+        cls: document.getElementById('studentClass').value,
+        seat: document.getElementById('studentSeat').value,
+        studentName: document.getElementById('studentName').value.trim(),
+        group: document.getElementById('studentGroup').value,
+        bookTitle: document.getElementById('bookTitle').value.trim(),
+        bookAuthor: document.getElementById('bookAuthor').value.trim(),
+        bookPublisher: document.getElementById('bookPublisher').value.trim(),
+        bookIsbn: document.getElementById('bookIsbn').value.trim(),
+        bookSr: document.getElementById('bookSr').value.trim(),
+        q1: cleanText(document.getElementById('q1').value),
+        q2: cleanText(document.getElementById('q2').value),
+        q3: cleanText(document.getElementById('q3').value),
+        q4: cleanText(document.getElementById('q4').value),
+        podcastMode: modeEl ? modeEl.value : 'NotebookLM AI 雙人 Podcast'
+      };
+    }
+
+    function buildPodcastText(d) {
+      return [
+        `【共讀書籍】《${d.bookTitle || '尚未填寫書名'}》（作者：${d.bookAuthor || '未填'}／出版社：${d.bookPublisher || '未填'}）`,
+        `【內容摘要】${d.q1}`,
+        `【推薦原因與感受】${d.q2}`,
+        `【生活對照與推論】${d.q3}`,
+        `【想問作者的問題】${d.q4}`,
+        ``,
+        `---`,
+        `【貼進 NotebookLM 語音摘要「自訂 (Customize)」的專用指令】`,
+        `請用「台灣繁體中文口語」錄製一段活潑、適合國中生聽的雙人對談好書 Podcast。請嚴格控制在 90 秒～2 分鐘內俐落收尾（不要講太長），開場快速介紹這本書，接著分享生活中的對照與反思，並重點討論我們「想問作者的問題」！`
+      ].join('\n');
+    }
+
+    function checkBlanksBeforeAction() {
+      const d = getFormData();
+      const badFields = [];
+      if (hasUnfilledBlank(d.q1)) badFields.push('第 1 格（摘要）');
+      if (hasUnfilledBlank(d.q2)) badFields.push('第 2 格（推薦與修辭）');
+      if (hasUnfilledBlank(d.q3)) badFields.push('第 3 格（發現推論）');
+      if (hasUnfilledBlank(d.q4)) badFields.push('第 4 格（問作者問題）');
+      if (badFields.length > 0) {
+        alert('⚠️ 請先把引導句型裡的「＿＿＿」改成你自己的話喔！\n\n尚未改完的欄位：\n• ' + badFields.join('\n• '));
+        return false;
+      }
+      return true;
+    }
+
+    function syncHiddenFields() {
+      const d = getFormData();
+      document.getElementById('podcastScript').value = buildPodcastText(d);
+      document.getElementById('q1CharCount').value = String(countChars(d.q1));
+    }
+
+    function updatePreview() {
+      const d = getFormData();
+      const text = buildPodcastText(d);
+      document.getElementById('previewBox').textContent = text;
+      syncHiddenFields();
+    }
+
+    function copyPodcastScript() {
+      if (!checkBlanksBeforeAction()) return;
+      const text = buildPodcastText(getFormData());
+      document.getElementById('previewBox').textContent = text;
+      syncHiddenFields();
+      navigator.clipboard.writeText(text).then(() => {
+        alert('✅ 已複製最新版本的 AI Podcast 素材（含 90～120 秒繁中電台指令）！\n\n可以直接貼進 NotebookLM 生成語音摘要囉！');
+      }).catch(() => {
+        alert('請手動選取下方藍框內的文字進行複製。');
+      });
+    }
+
+    function openCopyModal() {
+      if (!checkBlanksBeforeAction()) return;
+      const d = getFormData();
+      const html = `
+        <div class="copy-meta-grid">
+          <div><strong>班級：</strong>${escapeHtml(d.cls || '未填')}</div>
+          <div><strong>座號：</strong>${escapeHtml(d.seat ? d.seat + ' 號' : '未填')}</div>
+          <div><strong>姓名：</strong>${escapeHtml(d.studentName || '未填')}</div>
+          <div><strong>書名：</strong>${escapeHtml(d.bookTitle || '未填')}</div>
+          <div><strong>作者：</strong>${escapeHtml(d.bookAuthor || '（可補填）')}</div>
+          <div><strong>出版社：</strong>${escapeHtml(d.bookPublisher || '（可補填）')}</div>
+          <div><strong>ISBN：</strong>${escapeHtml(d.bookIsbn || '（可補填）')}</div>
+          <div><strong>SR 值：</strong>${escapeHtml(d.bookSr || '（可留白）')}</div>
+        </div>
+        <div class="copy-block">
+          <div class="copy-block-title">◆ 第 1 格｜50–100 字摘要（目前 ${countChars(d.q1)} 字）</div>
+          <div class="copy-block-text">${escapeHtml(d.q1 || '（尚未填寫）')}</div>
+        </div>
+        <div class="copy-block">
+          <div class="copy-block-title">◆ 第 2 格｜推薦原因與自身感受（含修辭）</div>
+          <div class="copy-block-text">${escapeHtml(d.q2 || '（尚未填寫）')}</div>
+        </div>
+        <div class="copy-block">
+          <div class="copy-block-title">◆ 第 3 格｜我的發現推論（生活經驗對照）</div>
+          <div class="copy-block-text">${escapeHtml(d.q3 || '（尚未填寫）')}</div>
+        </div>
+        <div class="copy-block">
+          <div class="copy-block-title">◆ 第 4 格｜想問作者一個問題</div>
+          <div class="copy-block-text">${escapeHtml(d.q4 || '（尚未填寫）')}</div>
+        </div>
+      `;
+      document.getElementById('copyModalBody').innerHTML = html;
+      document.getElementById('copyModal').classList.add('open');
+    }
+
+    function closeCopyModal() {
+      document.getElementById('copyModal').classList.remove('open');
+    }
+
+    function printSchoolSheet() {
+      if (!checkBlanksBeforeAction()) return;
+      const d = getFormData();
+      document.getElementById('pCls').textContent = d.cls;
+      document.getElementById('pSeat').textContent = d.seat ? d.seat + ' 號' : '';
+      document.getElementById('pName').textContent = d.studentName;
+      document.getElementById('pBookTitle').textContent = d.bookTitle;
+      document.getElementById('pBookAuthor').textContent = d.bookAuthor;
+      document.getElementById('pBookPublisher').textContent = d.bookPublisher;
+      document.getElementById('pBookIsbn').textContent = d.bookIsbn;
+      document.getElementById('pBookSr').textContent = d.bookSr;
+      document.getElementById('pQ1').textContent = d.q1;
+      document.getElementById('pQ2').textContent = d.q2;
+      document.getElementById('pQ3').textContent = d.q3;
+      document.getElementById('pQ4').textContent = d.q4;
+      window.print();
+    }
+
+    function handleSprintSubmit() {
+      const bookTitleEl = document.getElementById('bookTitle');
+      if (!bookTitleEl.value.trim()) {
+        alert('⚠️ 請先填寫「書名」再送出學習單喔！');
+        bookTitleEl.focus();
+        bookTitleEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const emptyQ = [];
+      ['q1', 'q2', 'q3', 'q4'].forEach((id, idx) => {
+        if (!document.getElementById(id).value.trim()) emptyQ.push(`第 ${idx + 1} 格`);
+      });
+      if (emptyQ.length > 0) {
+        alert(`⚠️ 尚有必填心得格未填寫：${emptyQ.join('、')}`);
+        return;
+      }
+
+      if (!checkBlanksBeforeAction()) return;
+
+      const d = getFormData();
+      const q1Len = countChars(d.q1);
+      if (q1Len < 50) {
+        if (!confirm(`第 1 格摘要目前只有 ${q1Len} 字，還沒滿 50 字，可能無法通過圖書館審核拿優點喔！\n確定要先送出嗎？`)) {
+          document.getElementById('q1').focus();
+          return;
+        }
+      }
+
+      updatePreview();
+      submitWorksheet(WEEK_ID, (answers) => evaluateUnitWorksheet(WEEK_ID, answers));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTemplateChips();
+      initStudentInfoForm(WEEK_ID);
+
+      ['bookTitle', 'bookAuthor', 'bookPublisher', 'bookIsbn', 'bookSr', 'q1', 'q2', 'q3', 'q4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => { updateCounters(); syncHiddenFields(); });
+        el.addEventListener('change', () => { updateCounters(); syncHiddenFields(); });
+      });
+
+      updateCounters();
+      syncHiddenFields();
+    });
+  </script>
+
+</body>
+</html>

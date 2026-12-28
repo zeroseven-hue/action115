@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>桃園市楊光國中 115 學年度【行動方程式】課程總覽儀表板</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261228_v4">
   <script src="assets/js/qrcode.min.js"></script>
 
 <style id="pinGatekeeperStyle">
@@ -135,13 +135,27 @@
       </p>
 
       <div class="dispatch-controls">
-        <select id="selectDispatchWeek" class="form-control" style="font-weight: 600; font-size: 1.05rem;">
-          <option value="week1.html" data-title="第 1 週：美麗的海岸線——還原自然">【第 1 週】美麗的海岸線——還原自然 (老外淨灘)</option>
-          <option value="week2.html" data-title="第 2 週：美麗的海岸線——台灣海底垃圾">【第 2 週】美麗的海岸線——台灣海底垃圾 (幽靈捕撈)</option>
-          <option value="week3.html" data-title="第 3 週：環保無國界——雨林·生存臨界點">【第 3 週】環保無國界——雨林·生存臨界點 (消失的國界)</option>
-          <option value="week4.html" data-title="第 4 週：環保無國界——雨林·生存臨界點 (探究篇)">【第 4 週】環保無國界——雨林·生存臨界點 (探究篇)</option>
-          <option value="week5.html" data-title="第 5 週：地球公民——環境保育一起來">【第 5 週】地球公民——環境保育一起來 (節日與分工表)</option>
-          <option value="week6.html" data-title="第 6 週：地球公民——環境保育一起來之『發表會』">【第 6 週】地球公民——環境保育一起來之『發表會』 (同儕互評)</option>
+                <select id="selectDispatchWeek" class="form-control" style="font-weight: 600; font-size: 1.05rem;">
+          <optgroup label="⚡ 期末彈性整合專區（推薦選用）">
+            <option value="sprint.html" selected data-title="⚡ 【整合版 1】心得＋Podcast 整合版（專書閱讀心得 × AI Podcast）">⚡ 【整合版 1】心得＋Podcast 整合版 (閱讀心得單 × NotebookLM)</option>
+            <option value="sprint-review.html" data-title="🎧 【整合版 2】Podcast 展演＋單週互評版（1～8 組全員互評）">🎧 【整合版 2】Podcast 展演＋單週互評版 (1～8 組互評與票選)</option>
+          </optgroup>
+          <optgroup label="📚 原定各週學習單（第 1～15 週）">
+            <option value="week1.html" data-title="第 1 週：美麗的海岸線——還原自然">【第 1 週】美麗的海岸線——還原自然 (老外淨灘)</option>
+            <option value="week2.html" data-title="第 2 週：美麗的海岸線——台灣海底垃圾">【第 2 週】美麗的海岸線——台灣海底垃圾 (幽靈捕撈)</option>
+            <option value="week3.html" data-title="第 3 週：環保無國界——雨林·生存臨界點">【第 3 週】環保無國界——雨林·生存臨界點 (消失的國界)</option>
+            <option value="week4.html" data-title="第 4 週：環保無國界——雨林·生存臨界點 (探究篇)">【第 4 週】環保無國界——雨林·生存臨界點 (探究篇)</option>
+            <option value="week5.html" data-title="第 5 週：地球公民——環境保育一起來">【第 5 週】地球公民——環境保育一起來 (節日與分工表)</option>
+            <option value="week6.html" data-title="第 6 週：地球公民——環境保育一起來之『發表會』">【第 6 週】地球公民——環境保育一起來之『發表會』 (同儕互評)</option>
+            <option value="week8.html" data-title="第 8 週：還我安靜的環境——噪音對生態環境的影響">【第 8 週】還我安靜的環境——噪音對生態環境的影響</option>
+            <option value="week9.html" data-title="第 9 週：還我安靜的環境——噪音對生態環境的影響之『分享會』">【第 9 週】還我安靜的環境——噪音對生態環境的影響之『分享會』</option>
+            <option value="week10.html" data-title="第 10 週：與自然有約——專書閱讀">【第 10 週】與自然有約——專書閱讀</option>
+            <option value="week11.html" data-title="第 11 週：與自然有約——專書共讀與角色分工">【第 11 週】與自然有約——專書共讀與角色分工</option>
+            <option value="week12.html" data-title="第 12 週：與自然有約之『小組會議（一）』——專書拆解與觀點萃取">【第 12 週】與自然有約之『小組會議（一）』——專書拆解與觀點萃取</option>
+            <option value="week13.html" data-title="第 13 週：與自然有約之『小組會議（二）』——創意發表策劃與彩排演練">【第 13 週】與自然有約之『小組會議（二）』——創意發表策劃與彩排演練</option>
+            <option value="week14.html" data-title="第 14 週：與自然有約之『小組發表會（場次一）』">【第 14 週】與自然有約之『小組發表會（場次一）』</option>
+            <option value="week15.html" data-title="第 15 週：與自然有約之『小組發表會（場次二）』＆ 共讀總策展">【第 15 週】與自然有約之『小組發表會（場次二）』＆ 共讀總策展</option>
+          </optgroup>
         </select>
 
         <button type="button" class="btn-dispatch" onclick="handleGenerateDispatchQR()">
@@ -172,7 +186,42 @@
     </section>
 
     <!-- 課程總覽卡片清單 (第 1 ~ 6 週) -->
-    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.2rem;">📚 各週學習單列表</h2>
+        <!-- ⚡ 期末彈性整合專區 -->
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: #B45309; margin-bottom: 1rem;">⚡ 期末彈性整合專區（心得＋Podcast ＆ 單週互評）</h2>
+    <div class="week-grid" style="margin-bottom: 2.2rem;">
+      <!-- Sprint 1 -->
+      <div class="week-card" style="border: 2.5px solid #F59E0B; background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%);">
+        <div>
+          <span class="week-badge" style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D;">⚡ 彈性整合版 1｜一魚兩吃</span>
+          <h3 class="week-card-title" style="color: #92400E;">心得＋Podcast 整合版</h3>
+          <p class="week-card-desc">寫完 4 格心得＝楊光閱讀心得單（大字照抄／1:1 A4 列印）＋ NotebookLM 90～120 秒雙人 Podcast 素材！支援免費自動查書、24 種不撞款句型。</p>
+        </div>
+        <div class="week-card-footer">
+          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('sprint.html') + '?reset=1', '⚡ 【整合版 1】心得＋Podcast 整合版')">
+            📱 派卷 QR Code
+          </button>
+          <a href="sprint.html" class="btn-card-action" style="background: #D97706;">進入填寫 ➔</a>
+        </div>
+      </div>
+
+      <!-- Sprint 2 -->
+      <div class="week-card" style="border: 2.5px solid #0D9488; background: linear-gradient(135deg, #FFFFFF 0%, #F0FDFA 100%);">
+        <div>
+          <span class="week-badge" style="background: #CCFBF1; color: #0F766E; border: 1px solid #5EEAD4;">🎧 彈性整合版 2｜1 節課結案</span>
+          <h3 class="week-card-title" style="color: #115E59;">Podcast 展演＋單週互評版</h3>
+          <p class="week-card-desc">濃縮第 14、15 週！第 1～8 組全員一節課播完，邊聽邊點星等與優點標籤，自動鎖定不可自評本組，3 分鐘完成好書大賞票選與綠色行動宣言。</p>
+        </div>
+        <div class="week-card-footer">
+          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('sprint-review.html') + '?reset=1', '🎧 【整合版 2】Podcast 展演＋單週互評版')">
+            📱 派卷 QR Code
+          </button>
+          <a href="sprint-review.html" class="btn-card-action" style="background: #0D9488;">進入填寫 ➔</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 課程總覽卡片清單 (第 1 ~ 15 週) -->
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.2rem;">📚 各週學習單列表（第 1～15 週）</h2>
     <div class="week-grid">
       
       <!-- Week 1 -->
@@ -397,7 +446,7 @@
 </footer>
   </div>
 
-  <script src="assets/js/common.js"></script>
+  <script src="assets/js/common.js?v=20261228_v4"></script>
   <script>
     let currentDispatchTargetUrl = "";
     let currentDispatchTitle = "";

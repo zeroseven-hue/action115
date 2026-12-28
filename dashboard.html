@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>【行動方程式】教師即時繳交儀表板</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261228_v4">
   <style>
     /* ========================================================
        儀表板專屬主題配色變數 (支援紫、綠、藍、琥珀金動態切換)
@@ -592,25 +592,34 @@
           <option value="708">708 班</option>
           <option value="709">709 班</option>
           <option value="710">710 班</option>
+          <option value="7甲">7甲 班</option>
+          <option value="7乙">7乙 班</option>
+          <option value="7丙">7丙 班</option>
         </select>
 
         <!-- 週次選擇 -->
         <select id="selectWeek" class="tool-select" onchange="handleClassOrWeekChange()">
-          <option value="1">第 1 週 (海岸線還原)</option>
-          <option value="2">第 2 週 (海底垃圾實錄)</option>
-          <option value="3">第 3 週 (雨林臨界點)</option>
-          <option value="4">第 4 週 (雨林探究篇)</option>
-          <option value="5">第 5 週 (地球日與分工)</option>
-          <option value="6">第 6 週 (成果發表會-場次一)</option>
-          <option value="7">第 7 週 (成果發表會-場次二)</option>
-          <option value="8">第 8 週 (海洋水下噪音危機)</option>
-          <option value="9">第 9 週 (噪音專案分享會)</option>
-          <option value="10">第 10 週 (自然有約專書閱讀)</option>
-          <option value="11">第 11 週 (專書共讀與角色分工)</option>
-          <option value="12">第 12 週 (專書拆解與觀點萃取)</option>
-          <option value="13">第 13 週 (發表策劃與彩排演練)</option>
-          <option value="14">第 14 週 (好書發表會-場次一)</option>
-          <option value="15">第 15 週 (好書發表會-場次二)</option>
+          <optgroup label="⚡ 期末彈性整合專區">
+            <option value="11-13整合" selected>⚡ 【整合版 1】心得＋Podcast 整合版</option>
+            <option value="14-15互評">🎧 【整合版 2】Podcast 展演＋單週互評版</option>
+          </optgroup>
+          <optgroup label="📚 原定第 1～15 週">
+            <option value="1">第 1 週 (海岸線還原)</option>
+            <option value="2">第 2 週 (海底垃圾實錄)</option>
+            <option value="3">第 3 週 (雨林臨界點)</option>
+            <option value="4">第 4 週 (雨林探究篇)</option>
+            <option value="5">第 5 週 (地球日與分工)</option>
+            <option value="6">第 6 週 (成果發表會-場次一)</option>
+            <option value="7">第 7 週 (成果發表會-場次二)</option>
+            <option value="8">第 8 週 (海洋水下噪音危機)</option>
+            <option value="9">第 9 週 (噪音專案分享會)</option>
+            <option value="10">第 10 週 (自然有約專書閱讀)</option>
+            <option value="11">第 11 週 (專書共讀與角色分工)</option>
+            <option value="12">第 12 週 (專書拆解與觀點萃取)</option>
+            <option value="13">第 13 週 (發表策劃與彩排演練)</option>
+            <option value="14">第 14 週 (好書發表會-場次一)</option>
+            <option value="15">第 15 週 (好書發表會-場次二)</option>
+          </optgroup>
         </select>
 
         <!-- 應到人數 -->
@@ -695,6 +704,18 @@
       </div>
     </div>
 
+    <!-- 🎙️ 教師救援神鍵：第 1～8 組 NotebookLM Podcast 素材一鍵彙整面板（僅於 11-13整合 顯示） -->
+    <section id="groupPodcastPanel" class="stats-panel" style="display: none; border-color: #F59E0B; background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 100%); margin-bottom: 1.5rem;">
+      <div class="stats-header" style="margin-bottom: 0.6rem;">
+        <div class="stats-title" style="color: #92400E;">🎙️ 第 1～8 組 NotebookLM Podcast 素材一鍵彙整（教師代生救援）</div>
+        <a href="https://notebooklm.google.com/" target="_blank" style="background: #1D4ED8; color: #fff; text-decoration: none; padding: 0.4rem 0.9rem; border-radius: 8px; font-weight: 700; font-size: 0.88rem;">🚀 開啟 NotebookLM</a>
+      </div>
+      <p style="font-size: 0.9rem; color: #78350F; margin-bottom: 0.8rem;">
+        若學生學校帳號無法開啟 NotebookLM，只要點選下方任一組別，系統會自動把該組所有已交組員的心得整合成一份<strong>限時 90～120 秒繁體中文雙人電台指令稿</strong>並複製，貼進老師電腦的 NotebookLM 即可快速生成！
+      </p>
+      <div id="groupPodcastButtons" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.6rem;"></div>
+    </section>
+
     <!-- 主資訊區：左側 Top 5，右側 30 人卡片網格 -->
     <div class="dashboard-main-grid">
       
@@ -746,6 +767,9 @@
           <option value="708">708 班</option>
           <option value="709">709 班</option>
           <option value="710">710 班</option>
+          <option value="7甲">7甲 班</option>
+          <option value="7乙">7乙 班</option>
+          <option value="7丙">7丙 班</option>
         </select>
       </div>
 
@@ -780,7 +804,7 @@
     </div>
   </div>
 
-  <script src="assets/js/common.js"></script>
+  <script src="assets/js/common.js?v=20261228_v4"></script>
   <script>
     // 記憶當前載入的資料
     let currentLiveRecords = [];
@@ -1011,7 +1035,7 @@
       }
 
       try {
-        const fetchUrl = gasUrl + '?action=getRecords&weekId=' + weekVal + '&studentClass=' + classVal;
+        const fetchUrl = gasUrl + '?action=getRecords&weekId=' + encodeURIComponent(weekVal) + '&studentClass=' + encodeURIComponent(classVal);
         const res = await fetch(fetchUrl);
         const data = await res.json();
 
@@ -1207,6 +1231,7 @@
 
       updateDashboardStats();
       renderLeaderboard();
+      renderGroupPodcastButtons();
     }
 
     // 9. 更新頂部參與率進度條
@@ -1308,7 +1333,7 @@
           body: JSON.stringify(payload),
           mode: 'no-cors'
         });
-        alert('🎉 70' + classVal.slice(-1) + ' 班 第 ' + weekVal + ' 週 出缺席紀錄已成功同步回傳至試算表【出缺席紀錄】分頁！');
+        alert('🎉 ' + classVal + ' 班 ' + getSelectedWeekLabel() + ' 出缺席紀錄已成功同步回傳至試算表【出缺席紀錄】分頁！');
       } catch (e) {
         alert('同步完成！');
       }
@@ -1347,7 +1372,7 @@
       }
       const conflictStr = conflictNotes.length > 0 ? `\n• ⚠️ 誤劃同號待確認：${conflictNotes.join('； ')}` : '';
 
-      const copyText = `📢 ${classVal} 班【行動方程式】第 ${weekVal} 週學習單繳交通報
+      const copyText = `📢 ${classVal} 班【行動方程式】${getSelectedWeekLabel()} 繳交通報
 • 實到應交：${actualExpected} 人 / 已交：${submittedSeats.size} 人
 • 今日請假：${absentList}
 • 尚未繳交名單：${missingListStr}${conflictStr}`;
@@ -1448,21 +1473,219 @@
       }
     }
 
-    // 16. 檢視學生作答彈窗 (支援多次提交歷程展示)
+    // 16. 檢視學生作答彈窗 (支援多次提交歷程展示、中文欄位對照與 1:1 閱讀心得單代印)
+    const ANSWER_FIELD_LABELS = {
+      bookTitle: '書名',
+      bookAuthor: '作者',
+      bookPublisher: '出版社',
+      bookIsbn: 'ISBN',
+      bookSr: 'SR 值',
+      q1: '第 1 格｜50–100 字摘要',
+      q2: '第 2 格｜推薦原因與自身感受',
+      q3: '第 3 格｜生活經驗對照與推論',
+      q4: '第 4 格｜想問作者的問題',
+      q1CharCount: '摘要字數',
+      podcastMode: 'Podcast 製作方式',
+      sr_my_book: '本組共讀書名',
+      sr_podcast_type: '本組呈現方式',
+      sr_teamwork: '團隊合作自評',
+      sr_self_highlight: '本組展演亮點',
+      sr_peer1_group: '互評 ① 組別',
+      sr_peer1_book: '互評 ① 書名／主題',
+      sr_peer1_stars: '互評 ① 星等',
+      sr_peer1_praise: '互評 ① 回饋讚賞',
+      sr_peer2_group: '互評 ② 組別',
+      sr_peer2_book: '互評 ② 書名／主題',
+      sr_peer2_stars: '互評 ② 星等',
+      sr_peer2_praise: '互評 ② 回饋讚賞',
+      sr_vote_group: '票選最想借閱組別',
+      sr_vote_book: '票選書名與理由',
+      sr_action_pledge: '綠色行動承諾'
+    };
+
+    const HIDDEN_ANSWER_KEYS = new Set(['studentClass', 'studentSeat', 'studentName', 'studentGroup', 'podcastScript']);
+
+    function getSelectedWeekLabel() {
+      const sel = document.getElementById('selectWeek');
+      if (!sel || sel.selectedIndex < 0) return '目前單元';
+      return sel.options[sel.selectedIndex].textContent.trim();
+    }
+
+    function escapeDashHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderGroupPodcastButtons() {
+      const panel = document.getElementById('groupPodcastPanel');
+      const box = document.getElementById('groupPodcastButtons');
+      const weekVal = document.getElementById('selectWeek').value;
+      if (!panel || !box) return;
+
+      if (weekVal !== '11-13整合') {
+        panel.style.display = 'none';
+        return;
+      }
+      panel.style.display = 'block';
+
+      const groups = ['第 1 組', '第 2 組', '第 3 組', '第 4 組', '第 5 組', '第 6 組', '第 7 組', '第 8 組'];
+      box.innerHTML = groups.map(g => {
+        const members = (currentLiveRecords || []).filter(r => String(r.studentGroup || '').trim() === g);
+        const count = members.length;
+        const bg = count > 0 ? '#D97706' : '#E2E8F0';
+        const color = count > 0 ? '#FFFFFF' : '#64748B';
+        return `<button type="button" onclick="openGroupPodcastAggregator('${g}')" style="background:${bg}; color:${color}; border:none; border-radius:10px; padding:0.6rem 0.7rem; font-weight:800; font-size:0.9rem; cursor:pointer; text-align:center;">
+          🎙️ ${g}<br><span style="font-size:0.78rem; font-weight:600; opacity:0.92;">${count > 0 ? count + ' 人已交（點此彙整）' : '尚無人繳交'}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function buildGroupPodcastScript(groupName) {
+      const classVal = document.getElementById('selectClass').value;
+      const members = (currentLiveRecords || []).filter(r => String(r.studentGroup || '').trim() === groupName);
+      if (members.length === 0) return null;
+
+      let bookTitle = '';
+      let bookAuthor = '';
+      let bookPublisher = '';
+      const parsedMembers = members.map(r => {
+        let ans = {};
+        try { ans = typeof r.answers === 'string' ? JSON.parse(r.answers) : (r.answers || {}); } catch (e) {}
+        if (!bookTitle && ans.bookTitle) bookTitle = String(ans.bookTitle).trim();
+        if (!bookAuthor && ans.bookAuthor) bookAuthor = String(ans.bookAuthor).trim();
+        if (!bookPublisher && ans.bookPublisher) bookPublisher = String(ans.bookPublisher).trim();
+        return { name: r.studentName || '組員', seat: r.studentSeat || '', ans };
+      });
+
+      const lines = [
+        `【${classVal} 班 ${groupName} 共讀書籍】《${bookTitle || '未填寫書名'}》（作者：${bookAuthor || '未填'}／出版社：${bookPublisher || '未填'}）`,
+        `【收錄組員人數】${parsedMembers.length} 人（${parsedMembers.map(m => m.seat + '號 ' + m.name).join('、')}）`,
+        ``
+      ];
+
+      parsedMembers.forEach((m, idx) => {
+        lines.push(`--- 組員 ${idx + 1}：${m.name} ---`);
+        if (m.ans.q1) lines.push(`• 內容摘要：${m.ans.q1}`);
+        if (m.ans.q2) lines.push(`• 推薦與感受：${m.ans.q2}`);
+        if (m.ans.q3) lines.push(`• 生活對照與推論：${m.ans.q3}`);
+        if (m.ans.q4) lines.push(`• 想問作者的問題：${m.ans.q4}`);
+        lines.push('');
+      });
+
+      lines.push('===');
+      lines.push('【貼進 NotebookLM 語音摘要「自訂 (Customize)」的專用指令】');
+      lines.push(`請用「台灣繁體中文口語」為 ${classVal} 班 ${groupName} 錄製一段活潑、適合國中生聆聽的雙人對談好書 Podcast。請嚴格控制在 90 秒～2 分鐘內收尾（不要講太長），綜合以上每位組員的不同觀點與生活反思，並重點延伸討論他們「想問作者的問題」！`);
+
+      return lines.join('\n');
+    }
+
+    function openGroupPodcastAggregator(groupName) {
+      const scriptText = buildGroupPodcastScript(groupName);
+      if (!scriptText) {
+        alert(`目前【${groupName}】還沒有同學送出整合學習單喔！`);
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(scriptText).catch(() => {});
+      }
+
+      const classVal = document.getElementById('selectClass').value;
+      window._lastAggregatedPodcastText = scriptText;
+      document.getElementById('modalDetailTitle').innerHTML = `🎙️ ${classVal} 班 ${groupName}｜NotebookLM Podcast 全組彙整稿`;
+      document.getElementById('modalDetailBody').innerHTML = `
+        <div style="background:#ECFDF5; border:1px solid #6EE7B7; color:#065F46; padding:0.65rem 0.9rem; border-radius:8px; margin-bottom:0.8rem; font-size:0.9rem; font-weight:700;">
+          ✅ 已自動嘗試複製全組素材！直接貼進 NotebookLM 即可生成 90～120 秒繁中雙人 Podcast。
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+          <button type="button" onclick="copyTextWithAlert(window._lastAggregatedPodcastText, '已再次複製全組 Podcast 素材！')" style="background:#D97706; color:#fff; border:none; border-radius:8px; padding:0.5rem 1rem; font-weight:700; cursor:pointer;">📋 再次複製全組素材</button>
+          <a href="https://notebooklm.google.com/" target="_blank" style="background:#1D4ED8; color:#fff; text-decoration:none; border-radius:8px; padding:0.5rem 1rem; font-weight:700;">🚀 開啟 NotebookLM</a>
+        </div>
+        <pre style="white-space:pre-wrap; word-break:break-word; background:#fff; border:1px solid #CBD5E1; border-radius:8px; padding:0.85rem; font-size:0.88rem; line-height:1.6; max-height:300px; overflow-y:auto;">${escapeDashHtml(scriptText)}</pre>
+      `;
+      document.getElementById('studentDetailModal').classList.add('active');
+    }
+
+    function copyTextWithAlert(txt, okMsg) {
+      if (!txt) return;
+      navigator.clipboard.writeText(txt).then(() => alert('✅ ' + okMsg)).catch(() => alert('請手動選取下方文字複製！'));
+    }
+
+    function teacherPrintReadingSheet(rec) {
+      let ans = {};
+      try { ans = typeof rec.answers === 'string' ? JSON.parse(rec.answers) : (rec.answers || {}); } catch (e) {}
+      const win = window.open('', '_blank', 'width=850,height=1000');
+      if (!win) {
+        alert('瀏覽器阻擋了彈出視窗，請允許彈出視窗後再按列印！');
+        return;
+      }
+      const html = `<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><title>${escapeDashHtml(rec.studentClass + '-' + rec.studentSeat + ' ' + rec.studentName)} 閱讀心得單</title>
+      <style>
+        @page { size: A4 portrait; margin: 10mm 12mm; }
+        body { font-family: "DFKai-SB","BiauKai","Microsoft JhengHei",serif; color:#000; margin:0; padding:12px; }
+        .p-stub{font-size:11pt;margin-bottom:4px;}
+        .p-stub-info{display:flex;justify-content:space-between;font-size:12pt;font-weight:700;margin:6px 0 8px;padding-right:40px;}
+        .p-tear-line{border-top:1.5px dashed #000;text-align:center;position:relative;margin:10px 0 12px;}
+        .p-tear-line span{background:#fff;padding:0 8px;font-size:9.5pt;position:relative;top:-9px;}
+        .p-title{text-align:center;font-size:18pt;font-weight:700;letter-spacing:2px;margin:0 0 12px;}
+        .p-book-table{width:100%;border-collapse:collapse;margin-bottom:12px;table-layout:fixed;}
+        .p-book-table td{border:1.5px solid #000;padding:6px 8px;vertical-align:middle;font-size:11.5pt;}
+        .p-book-label{width:34px;text-align:center;font-weight:700;line-height:1.25;background:#f8f8f8;}
+        .p-box-table{width:100%;border-collapse:collapse;margin-bottom:10px;}
+        .p-box-table td{border:1.5px solid #000;padding:8px 10px;vertical-align:top;}
+        .p-q-title{font-size:11.5pt;font-weight:700;margin-bottom:6px;}
+        .p-q-ans{font-size:12pt;line-height:1.65;white-space:pre-wrap;word-break:break-word;}
+        .p-h1{height:42mm;} .p-h2{height:48mm;} .p-h3{height:48mm;} .p-h4{height:32mm;}
+        .p-footer{font-size:10.5pt;line-height:1.5;margin-top:6px;}
+      </style></head><body>
+        <div class="p-stub">自本學期起，聊書心得單批閱完畢後會蓋上圖書館戳章，請將此聯撕下投入 3F 圖書館參與期末抽獎！</div>
+        <div class="p-stub-info"><span>班級：${escapeDashHtml(rec.studentClass)}</span><span>座號：${escapeDashHtml(rec.studentSeat)} 號</span><span>姓名：${escapeDashHtml(rec.studentName)}</span></div>
+        <div class="p-tear-line"><span>批閱完畢後會蓋上圖書館戳章再撕下，投入 3F 圖書館摸彩箱</span></div>
+        <div class="p-title">桃園市立楊光國民中小學國中部閱讀心得單</div>
+        <table class="p-book-table"><tr>
+          <td class="p-book-label">書<br>名</td><td style="width:24%;">${escapeDashHtml(ans.bookTitle || '')}</td>
+          <td class="p-book-label">作<br>者</td><td style="width:16%;">${escapeDashHtml(ans.bookAuthor || '')}</td>
+          <td class="p-book-label">出<br>版<br>社</td><td style="width:16%;">${escapeDashHtml(ans.bookPublisher || '')}</td>
+          <td class="p-book-label">I<br>S<br>B<br>N</td><td style="width:16%;font-size:10pt;word-break:break-all;">${escapeDashHtml(ans.bookIsbn || '')}</td>
+          <td class="p-book-label">SR<br>值</td><td style="width:8%;text-align:center;">${escapeDashHtml(ans.bookSr || '')}</td>
+        </tr></table>
+        <table class="p-box-table">
+          <tr><td class="p-h1"><div class="p-q-title">◆請將這本書的內容，用自己的話以 50–100 字摘要寫出：</div><div class="p-q-ans">${escapeDashHtml(ans.q1 || '')}</div></td></tr>
+          <tr><td class="p-h2"><div class="p-q-title">◆我要分享、推薦、介紹這本書給大家的原因是甚麼？（請適時加入修辭技巧具體描述自身感受）</div><div class="p-q-ans">${escapeDashHtml(ans.q2 || '')}</div></td></tr>
+          <tr><td class="p-h3"><div class="p-q-title">◆我的發現推論（推測文中情節可能發展方向，或與自己現在生活經驗的對照）</div><div class="p-q-ans">${escapeDashHtml(ans.q3 || '')}</div></td></tr>
+          <tr><td class="p-h4"><div class="p-q-title">◆我看完這本書，想要問作者一個問題：</div><div class="p-q-ans">${escapeDashHtml(ans.q4 || '')}</div></td></tr>
+        </table>
+        <div class="p-footer">完成後，請直接投入 3F 圖書館閱讀心得收取箱內，經圖推師審核通過者，個人即可獲得 16~20 個優點，並協助班級獲取聊書獎章乙枚。</div>
+      </body></html>`;
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      setTimeout(() => { win.focus(); win.print(); }, 300);
+    }
+
     function showStudentDetailModal(rec, group) {
       document.getElementById('modalDetailTitle').textContent = `${rec.studentClass} 班 ${rec.studentSeat} 號 ${rec.studentName} 同學作答詳情`;
+      window._currentDetailRec = rec;
+      const weekVal = document.getElementById('selectWeek').value;
       
       let answersHtml = '';
       try {
         const ans = typeof rec.answers === 'string' ? JSON.parse(rec.answers) : rec.answers;
-        answersHtml = Object.keys(ans).map(k => `
-          <div style="margin-bottom: 0.6rem;">
-            <div style="font-weight: 700; color: var(--dash-primary); font-size: 0.9rem;">題目代號 [${k}]：</div>
-            <div style="background: #FFFFFF; padding: 0.45rem 0.65rem; border-radius: 6px; border: 1px solid #CBD5E1; font-size: 0.95rem;">${Array.isArray(ans[k]) ? ans[k].join(', ') : ans[k]}</div>
-          </div>
-        `).join('');
+        answersHtml = Object.keys(ans)
+          .filter(k => !HIDDEN_ANSWER_KEYS.has(k))
+          .map(k => {
+            const label = ANSWER_FIELD_LABELS[k] || `欄位 [${k}]`;
+            const val = Array.isArray(ans[k]) ? ans[k].join(', ') : (ans[k] === '' || ans[k] === null || ans[k] === undefined ? '（未填）' : ans[k]);
+            return `
+              <div style="margin-bottom: 0.6rem;">
+                <div style="font-weight: 700; color: var(--dash-primary); font-size: 0.9rem;">${escapeDashHtml(label)}：</div>
+                <div style="background: #FFFFFF; padding: 0.45rem 0.65rem; border-radius: 6px; border: 1px solid #CBD5E1; font-size: 0.95rem; white-space: pre-wrap;">${escapeDashHtml(val)}</div>
+              </div>
+            `;
+          }).join('');
       } catch (e) {
-        answersHtml = '<div>原始作答：' + rec.answers + '</div>';
+        answersHtml = '<div>原始作答：' + escapeDashHtml(rec.answers) + '</div>';
       }
 
       // 若該生有多次繳交歷程（同姓名多次送出）
@@ -1483,7 +1706,12 @@
         `;
       }
 
+      const printBtnHtml = weekVal === '11-13整合'
+        ? `<div style="margin-bottom:0.8rem;"><button type="button" onclick="teacherPrintReadingSheet(window._currentDetailRec)" style="background:#16A34A; color:#fff; border:none; border-radius:8px; padding:0.5rem 1rem; font-weight:700; cursor:pointer; font-size:0.9rem;">🖨️ 教師電腦代印此生 1:1 閱讀心得單</button></div>`
+        : '';
+
       document.getElementById('modalDetailBody').innerHTML = `
+        ${printBtnHtml}
         ${historyPill}
         <div style="margin-bottom: 0.6rem; font-weight: 700; color: #10B981; font-size: 1.05rem;">
           🎯 評定得分：${rec.score} 分 | 最新提交時間：${rec.timestamp || '無'}

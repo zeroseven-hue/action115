@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【行動方程式】整合版 2：Podcast 展演＋單週互評版</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261228_v4" />
+  <script src="assets/js/qrcode.min.js"></script>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .sr-hero {
+      background: linear-gradient(135deg, #0d9488 0%, #0f4c81 100%);
+      color: #fff;
+      padding: 1.5rem 1.6rem;
+      border-radius: 16px;
+      margin-bottom: 1.2rem;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.2);
+    }
+    .sr-hero .school-tag {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+    .sr-hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .sr-hero p {
+      margin: 0;
+      font-size: 0.98rem;
+      opacity: 0.95;
+    }
+    .sr-tip-bar {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 0.7rem 1rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .warn-inline {
+      color: #dc2626;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    .peer-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.15rem;
+    }
+    .peer-card h4 {
+      margin: 0 0 0.65rem;
+      color: #0f4c81;
+      font-size: 1.05rem;
+    }
+    .peer-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.45rem 0 0.55rem;
+    }
+    .q-chip {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 0.28rem 0.72rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .q-chip:hover {
+      background: #0284c7;
+      color: #fff;
+      border-color: #0284c7;
+    }
+    .q-chip.green {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+    .q-chip.green:hover {
+      background: #16a34a;
+      color: #fff;
+    }
+    .q-chip.amber {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .q-chip.amber:hover {
+      background: #d97706;
+      color: #fff;
+    }
+    .form-control {
+      min-width: 0;
+      max-width: 100%;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <span>🌱 行動方程式</span>
+      <span class="navbar-badge">🎧 Podcast 單週互評版</span>
+    </a>
+    <div class="nav-actions">
+      <button type="button" class="btn-nav btn-nav-qr" onclick="showCurrentPageQrModal()">📱 投影派卷 QR Code</button>
+      <span id="saveStatus" class="save-status">💾 本地暫存安全</span>
+      <a href="index.html" class="btn-nav">🏠 回課程首頁</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="sr-hero">
+      <div class="school-tag">桃園市楊光國民中學 115 學年度第一學期 彈性學習課程【行動方程式】</div>
+      <h1>🎧 【整合版 2】Podcast 展演＋單週互評版</h1>
+      <p>全班第 1～8 組好書電台展演 · 邊聽邊點星等與優點標籤 · 3 分鐘極速完成好書票選與行動承諾！</p>
+    </div>
+
+    <div class="sr-tip-bar">
+      ⚡ <strong>聆聽規則：</strong>每組播完後可先點選「快捷優點標籤」再補一句心得；系統已自動鎖定「不能自評本組」喔！
+    </div>
+
+    <!-- 基本資料 -->
+    <div class="card">
+      <h3 class="card-title">👤 學生基本資料</h3>
+      <div class="student-bar">
+        <div class="form-group">
+          <label class="form-label required" for="studentClass">班級</label>
+          <select id="studentClass" class="form-control" required>
+            <option value="" disabled selected>載入中...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label required" for="studentSeat">座號</label>
+          <select id="studentSeat" class="form-control" required>
+            <option value="" disabled selected>載入中...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label required" for="studentName">姓名 <span class="warn-inline">（⚠️ 填寫錯誤將酌扣成績）</span></label>
+          <input type="text" id="studentName" class="form-control" placeholder="請填寫真實姓名（如：陳小美）" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label required" for="studentGroup">本組組別</label>
+          <select id="studentGroup" class="form-control" required>
+            <option value="" disabled selected>載入中...</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 任務一：本組好書 Podcast 展演自評 -->
+    <div class="card">
+      <h3 class="card-title">🎙️ 任務一：本組好書 Podcast 展演自評</h3>
+      <div class="peer-grid-2">
+        <div class="form-group">
+          <label class="form-label required" for="sr_my_book">本組共讀書名</label>
+          <input type="text" id="sr_my_book" class="form-control" placeholder="例如：《搶救寂靜》" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">本組呈現方式</label>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.2rem;">
+            <label class="checkbox-label" style="padding:0.45rem 0.7rem; font-size:0.9rem;">
+              <input type="radio" name="sr_podcast_type" value="NotebookLM AI 雙人電台" checked /> 🤖 AI 雙人電台
+            </label>
+            <label class="checkbox-label" style="padding:0.45rem 0.7rem; font-size:0.9rem;">
+              <input type="radio" name="sr_podcast_type" value="真人錄音或現場對談" /> 🎤 真人錄音／現場對談
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="question-item" style="margin-bottom:0.9rem;">
+        <div class="question-title">1. 本組整體合作與完成度：</div>
+        <div class="checkbox-group">
+          <label class="checkbox-label"><input type="radio" name="sr_teamwork" value="全員投入、默契絕佳" /> 🌟 全員投入、默契絕佳</label>
+          <label class="checkbox-label"><input type="radio" name="sr_teamwork" value="分工明確、順利完成" /> 👍 分工明確、順利完成</label>
+          <label class="checkbox-label"><input type="radio" name="sr_teamwork" value="仍有進步空間" /> ⚠️ 仍有進步空間</label>
+        </div>
+      </div>
+
+      <div class="question-item" style="margin-bottom:0;">
+        <div class="question-title">2. 本組展演最值得肯定的一句亮點（點標籤快速帶入再補幾字）：</div>
+        <div class="quick-chips">
+          <button type="button" class="q-chip amber" onclick="appendChip('sr_self_highlight', '我們把書中最關鍵的案例說得很清楚，')">🎯 重點案例清楚</button>
+          <button type="button" class="q-chip amber" onclick="appendChip('sr_self_highlight', '組員合作準時完成心得與素材，')">🤝 分工準時完成</button>
+          <button type="button" class="q-chip amber" onclick="appendChip('sr_self_highlight', '我們問作者的問題很有討論價值，')">🤔 提問很有深度</button>
+          <button type="button" class="q-chip amber" onclick="appendChip('sr_self_highlight', '內容有結合我們國中生的日常生活，')">🌱 貼近日常生活</button>
+        </div>
+        <textarea id="sr_self_highlight" class="form-control" rows="2" placeholder="寫下本組今天表現最棒的地方（建議 12 字以上）..."></textarea>
+      </div>
+    </div>
+
+    <!-- 任務二：全班 1～8 組跨組互評 -->
+    <div class="card">
+      <h3 class="card-title">🌟 任務二：全班第 1～8 組 Podcast 聆聽互評（任挑印象最深的 2 組）</h3>
+      <p class="question-desc">請挑選<strong>兩個不同且不是自己組別</strong>的組別，給予星等與真誠讚賞：</p>
+
+      <!-- 互評 ① -->
+      <div class="peer-card">
+        <h4>📋 跨組回饋 ①</h4>
+        <div class="peer-grid-2">
+          <div>
+            <label class="form-label required" for="sr_peer1_group">受評組別（不可自評）</label>
+            <select id="sr_peer1_group" class="form-control"></select>
+          </div>
+          <div>
+            <label class="form-label" for="sr_peer1_book">該組書名／主題</label>
+            <input type="text" id="sr_peer1_book" class="form-control" placeholder="例如：《賴桑的千年之約》" />
+          </div>
+          <div>
+            <label class="form-label" for="sr_peer1_stars">推薦星等</label>
+            <select id="sr_peer1_stars" class="form-control">
+              <option value="5星">★★★★★ 5星｜超想借來看！</option>
+              <option value="4星">★★★★☆ 4星｜重點清楚好聽</option>
+              <option value="3星">★★★☆☆ 3星｜平穩完成</option>
+            </select>
+          </div>
+        </div>
+        <div class="quick-chips">
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer1_praise', '摘要清楚抓到重點，')">🎯 摘要清楚抓到重點</button>
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer1_praise', '對談生動不冷場，')">💬 對談生動不冷場</button>
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer1_praise', '問作者的問題超有深度，')">🤔 問作者的問題超有深度</button>
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer1_praise', '生活經驗很有共鳴，')">🌱 生活經驗很有共鳴</button>
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer1_praise', '聽完超想借這本書！')">🔥 聽完超想借這本書</button>
+        </div>
+        <textarea id="sr_peer1_praise" class="form-control" rows="2" placeholder="寫下一句真誠讚美或你學到的收穫（建議 12 字以上）..."></textarea>
+      </div>
+
+      <!-- 互評 ② -->
+      <div class="peer-card" style="margin-bottom:0;">
+        <h4>📋 跨組回饋 ②（請選與 ① 不同的組別）</h4>
+        <div class="peer-grid-2">
+          <div>
+            <label class="form-label required" for="sr_peer2_group">受評組別（不可自評）</label>
+            <select id="sr_peer2_group" class="form-control"></select>
+          </div>
+          <div>
+            <label class="form-label" for="sr_peer2_book">該組書名／主題</label>
+            <input type="text" id="sr_peer2_book" class="form-control" placeholder="例如：《氣候緊急時代》" />
+          </div>
+          <div>
+            <label class="form-label" for="sr_peer2_stars">推薦星等</label>
+            <select id="sr_peer2_stars" class="form-control">
+              <option value="5星">★★★★★ 5星｜超想借來看！</option>
+              <option value="4星">★★★★☆ 4星｜重點清楚好聽</option>
+              <option value="3星">★★★☆☆ 3星｜平穩完成</option>
+            </select>
+          </div>
+        </div>
+        <div class="quick-chips">
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer2_praise', '摘要清楚抓到重點，')">🎯 摘要清楚抓到重點</button>
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer2_praise', '對談生動不冷場，')">💬 對談生動不冷場</button>
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer2_praise', '問作者的問題超有深度，')">🤔 問作者的問題超有深度</button>
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer2_praise', '生活經驗很有共鳴，')">🌱 生活經驗很有共鳴</button>
+          <button type="button" class="q-chip" onclick="appendChip('sr_peer2_praise', '聽完超想借這本書！')">🔥 聽完超想借這本書</button>
+        </div>
+        <textarea id="sr_peer2_praise" class="form-control" rows="2" placeholder="寫下一句真誠讚美或你學到的收穫（建議 12 字以上）..."></textarea>
+      </div>
+    </div>
+
+    <!-- 任務三：好書票選與行動宣言 -->
+    <div class="card">
+      <h3 class="card-title">🏆 任務三：全班好書大賞票選 ＆ 期末綠色行動宣言</h3>
+      <div class="peer-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="sr_vote_group">我最想借閱哪一組推薦的好書？</label>
+          <select id="sr_vote_group" class="form-control">
+            <option value="" disabled selected>請選擇組別</option>
+            <option value="第 1 組">第 1 組</option>
+            <option value="第 2 組">第 2 組</option>
+            <option value="第 3 組">第 3 組</option>
+            <option value="第 4 組">第 4 組</option>
+            <option value="第 5 組">第 5 組</option>
+            <option value="第 6 組">第 6 組</option>
+            <option value="第 7 組">第 7 組</option>
+            <option value="第 8 組">第 8 組</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label required" for="sr_vote_book">書名與吸引我的理由</label>
+          <input type="text" id="sr_vote_book" class="form-control" placeholder="例如：《搶救寂靜》，因為想了解台灣寂靜山徑" />
+        </div>
+      </div>
+
+      <div class="question-item" style="margin-top:0.9rem; margin-bottom:0;">
+        <div class="question-title">本學期【行動方程式】我的日常綠色行動承諾：</div>
+        <div class="quick-chips">
+          <button type="button" class="q-chip green" onclick="appendChip('sr_action_pledge', '我承諾每天自備環保杯與餐具，減少一次性塑膠使用。')">🥤 減塑自備環保杯</button>
+          <button type="button" class="q-chip green" onclick="appendChip('sr_action_pledge', '我承諾在教室與家裡隨手關燈省水，落實節能減碳。')">💡 隨手關燈節能</button>
+          <button type="button" class="q-chip green" onclick="appendChip('sr_action_pledge', '我承諾減少浪費食物並確實做好資源回收分類。')">♻️ 惜食與確實分類</button>
+          <button type="button" class="q-chip green" onclick="appendChip('sr_action_pledge', '我承諾主動和家人朋友分享一本生態好書，帶動更多人關心環境。')">📚 分享生態好書</button>
+        </div>
+        <textarea id="sr_action_pledge" class="form-control" rows="2" placeholder="寫下一個你願意在寒假與日常生活中真正做到的綠色行動（建議 12 字以上）..."></textarea>
+      </div>
+    </div>
+
+    <!-- 自我檢核表 -->
+    <div class="card">
+      <h3 class="card-title">📝 學習表現自我檢核表</h3>
+      <table class="check-table">
+        <thead>
+          <tr>
+            <th>檢核項目</th>
+            <th>自評結果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. 我能專注聆聽全班 Podcast 展演，尊重每組的努力。</td>
+            <td>
+              <label><input type="radio" name="check1" value="yes" /> 是</label>&nbsp;&nbsp;
+              <label><input type="radio" name="check1" value="need_work" /> 需加油</label>
+            </td>
+          </tr>
+          <tr>
+            <td>2. 我能給予他組具體客觀的讚賞，並完成好書大賞票選。</td>
+            <td>
+              <label><input type="radio" name="check2" value="yes" /> 是</label>&nbsp;&nbsp;
+              <label><input type="radio" name="check2" value="need_work" /> 需加油</label>
+            </td>
+          </tr>
+          <tr>
+            <td>3. 我願意把這學期學到的環保觀念，落實在生活中。</td>
+            <td>
+              <label><input type="radio" name="check3" value="yes" /> 是</label>&nbsp;&nbsp;
+              <label><input type="radio" name="check3" value="need_work" /> 需加油</label>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 送出按鈕 -->
+    <div class="submit-section">
+      <button type="button" id="submitBtn" class="btn-submit" onclick="handleReviewSubmit()">🚀 送出「Podcast 展演＋單週互評單」</button>
+    </div>
+
+    <div style="text-align:center; margin-bottom:2rem;">
+      <button id="btnNextStudentInline" type="button" class="btn-submit" hidden onclick="startFreshWorksheet('14-15互評')" style="background:#DC2626; max-width:380px;">
+        🔄 換下一位同學（清空平板）
+      </button>
+    </div>
+  </div>
+
+  <script src="assets/js/common.js?v=20261228_v4"></script>
+  <script>
+    const WEEK_ID = '14-15互評';
+    const ALL_GROUPS = ['第 1 組', '第 2 組', '第 3 組', '第 4 組', '第 5 組', '第 6 組', '第 7 組', '第 8 組'];
+
+    function refreshPeerGroupDropdowns() {
+      const myGroup = document.getElementById('studentGroup').value;
+      ['sr_peer1_group', 'sr_peer2_group'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        const prevVal = sel.value;
+        sel.innerHTML = '<option value="" disabled selected>請選擇受評組別</option>';
+        ALL_GROUPS.forEach(g => {
+          const opt = document.createElement('option');
+          opt.value = g;
+          if (myGroup && g === myGroup) {
+            opt.disabled = true;
+            opt.textContent = `${g}（本組不可自評）`;
+          } else {
+            opt.textContent = g;
+          }
+          sel.appendChild(opt);
+        });
+        if (prevVal && prevVal !== myGroup) {
+          sel.value = prevVal;
+        } else if (prevVal === myGroup) {
+          sel.value = '';
+        }
+      });
+    }
+
+    function appendChip(targetId, text) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const cur = el.value.trim();
+      if (cur.includes(text)) return;
+      el.value = cur ? (cur + text) : text;
+      el.focus();
+      saveDraft(WEEK_ID);
+    }
+
+    function handleReviewSubmit() {
+      const myGroup = document.getElementById('studentGroup').value;
+      const p1 = document.getElementById('sr_peer1_group').value;
+      const p2 = document.getElementById('sr_peer2_group').value;
+
+      if (!p1 || !p2) {
+        alert('⚠️ 請在「任務二」選擇兩個想要回饋的組別！');
+        return;
+      }
+      if (myGroup && (p1 === myGroup || p2 === myGroup)) {
+        alert('⚠️ 互評不能選自己的組別喔！請改選其他組別。');
+        return;
+      }
+      if (p1 === p2) {
+        alert('⚠️ 互評 ① 和互評 ② 請選擇兩個「不同」的組別！');
+        return;
+      }
+
+      submitWorksheet(WEEK_ID, (answers) => evaluateUnitWorksheet(WEEK_ID, answers));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 先產生選單再恢復草稿，確保 draft 值能正確選回
+      refreshPeerGroupDropdowns();
+      initStudentInfoForm(WEEK_ID);
+      refreshPeerGroupDropdowns();
+
+      document.getElementById('studentGroup').addEventListener('change', () => {
+        refreshPeerGroupDropdowns();
+        saveDraft(WEEK_ID);
+      });
+    });
+  </script>
+
+</body>
+</html>
