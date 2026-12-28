@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>桃園市楊光國中 115 學年度【行動方程式】課程總覽儀表板</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261228_v4">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261228_v5">
   <script src="assets/js/qrcode.min.js"></script>
 
 <style id="pinGatekeeperStyle">
@@ -140,7 +140,7 @@
             <option value="sprint.html" selected data-title="⚡ 【整合版 1】心得＋Podcast 整合版（專書閱讀心得 × AI Podcast）">⚡ 【整合版 1】心得＋Podcast 整合版 (閱讀心得單 × NotebookLM)</option>
             <option value="sprint-review.html" data-title="🎧 【整合版 2】Podcast 展演＋單週互評版（1～8 組全員互評）">🎧 【整合版 2】Podcast 展演＋單週互評版 (1～8 組互評與票選)</option>
           </optgroup>
-          <optgroup label="📚 原定各週學習單（第 1～15 週）">
+          <optgroup label="📚 本學期各週學習單（第 1～10 週）">
             <option value="week1.html" data-title="第 1 週：美麗的海岸線——還原自然">【第 1 週】美麗的海岸線——還原自然 (老外淨灘)</option>
             <option value="week2.html" data-title="第 2 週：美麗的海岸線——台灣海底垃圾">【第 2 週】美麗的海岸線——台灣海底垃圾 (幽靈捕撈)</option>
             <option value="week3.html" data-title="第 3 週：環保無國界——雨林·生存臨界點">【第 3 週】環保無國界——雨林·生存臨界點 (消失的國界)</option>
@@ -150,12 +150,7 @@
             <option value="week8.html" data-title="第 8 週：還我安靜的環境——噪音對生態環境的影響">【第 8 週】還我安靜的環境——噪音對生態環境的影響</option>
             <option value="week9.html" data-title="第 9 週：還我安靜的環境——噪音對生態環境的影響之『分享會』">【第 9 週】還我安靜的環境——噪音對生態環境的影響之『分享會』</option>
             <option value="week10.html" data-title="第 10 週：與自然有約——專書閱讀">【第 10 週】與自然有約——專書閱讀</option>
-            <option value="week11.html" data-title="第 11 週：與自然有約——專書共讀與角色分工">【第 11 週】與自然有約——專書共讀與角色分工</option>
-            <option value="week12.html" data-title="第 12 週：與自然有約之『小組會議（一）』——專書拆解與觀點萃取">【第 12 週】與自然有約之『小組會議（一）』——專書拆解與觀點萃取</option>
-            <option value="week13.html" data-title="第 13 週：與自然有約之『小組會議（二）』——創意發表策劃與彩排演練">【第 13 週】與自然有約之『小組會議（二）』——創意發表策劃與彩排演練</option>
-            <option value="week14.html" data-title="第 14 週：與自然有約之『小組發表會（場次一）』">【第 14 週】與自然有約之『小組發表會（場次一）』</option>
-            <option value="week15.html" data-title="第 15 週：與自然有約之『小組發表會（場次二）』＆ 共讀總策展">【第 15 週】與自然有約之『小組發表會（場次二）』＆ 共讀總策展</option>
-          </optgroup>
+                                                                      </optgroup>
         </select>
 
         <button type="button" class="btn-dispatch" onclick="handleGenerateDispatchQR()">
@@ -221,7 +216,7 @@
     </div>
 
     <!-- 課程總覽卡片清單 (第 1 ~ 15 週) -->
-    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.2rem;">📚 各週學習單列表（第 1～15 週）</h2>
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1.2rem;">📚 各週學習單列表（第 1～10 週）</h2>
     <div class="week-grid">
       
       <!-- Week 1 -->
@@ -359,81 +354,6 @@
         </div>
       </div>
 
-      <!-- Week 11 -->
-      <div class="week-card">
-        <div>
-          <span class="week-badge">第 11 週 (11/8 - 11/14)</span>
-          <h3 class="week-card-title">與自然有約——專書共讀與角色分工</h3>
-          <p class="week-card-desc">確立小組共讀專書架構，認領團隊四角角色（組長、紀錄、視覺、發表），精讀章節萃取靈魂金句。</p>
-        </div>
-        <div class="week-card-footer">
-          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week11.html'), '【第 11 週】與自然有約——專書共讀與角色分工')">
-            📱 派卷 QR Code
-          </button>
-          <a href="week11.html" class="btn-card-action">進入填寫 ➔</a>
-        </div>
-      </div>
-
-      <!-- Week 12 -->
-      <div class="week-card">
-        <div>
-          <span class="week-badge">第 12 週 (11/15 - 11/21)</span>
-          <h3 class="week-card-title">與自然有約之『小組會議（一）』——專書拆解與觀點萃取</h3>
-          <p class="week-card-desc">運用 ORID 焦點思維拆解專書核心篇章，梳理 3 大發表核心論點骨架，實質推進角色職責。</p>
-        </div>
-        <div class="week-card-footer">
-          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week12.html'), '【第 12 週】與自然有約之『小組會議（一）』——專書拆解與觀點萃取')">
-            📱 派卷 QR Code
-          </button>
-          <a href="week12.html" class="btn-card-action">進入填寫 ➔</a>
-        </div>
-      </div>
-
-      <!-- Week 13 -->
-      <div class="week-card">
-        <div>
-          <span class="week-badge">第 13 週 (11/22 - 11/28)</span>
-          <h3 class="week-card-title">與自然有約之『小組會議（二）』——創意發表策劃與彩排演練</h3>
-          <p class="week-card-desc">4 分鐘發表黃金時間精算，全員登台責任簽核，組內走位實測計時彩排與自檢微調。</p>
-        </div>
-        <div class="week-card-footer">
-          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week13.html'), '【第 13 週】與自然有約之『小組會議（二）』——創意發表策劃與彩排演練')">
-            📱 派卷 QR Code
-          </button>
-          <a href="week13.html" class="btn-card-action">進入填寫 ➔</a>
-        </div>
-      </div>
-
-      <!-- Week 14 -->
-      <div class="week-card">
-        <div>
-          <span class="week-badge">第 14 週 (11/29 - 12/5)</span>
-          <h3 class="week-card-title">與自然有約之『小組發表會（場次一）』</h3>
-          <p class="week-card-desc">第 1～4 組正式登場展演，第 5～8 組擔任評審觀察員，平板即時給星互評與深度提問。</p>
-        </div>
-        <div class="week-card-footer">
-          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week14.html'), '【第 14 週】與自然有約之『小組發表會（場次一）』')">
-            📱 派卷 QR Code
-          </button>
-          <a href="week14.html" class="btn-card-action">進入填寫 ➔</a>
-        </div>
-      </div>
-
-      <!-- Week 15 -->
-      <div class="week-card">
-        <div>
-          <span class="week-badge">第 15 週 (12/6 - 12/12)</span>
-          <h3 class="week-card-title">與自然有約之『小組發表會（場次二）』＆ 共讀總策展</h3>
-          <p class="week-card-desc">第 5～8 組壓軸展演，全班票選最想借閱生態好書與最佳默契團隊，擬定生活綠色行動宣言。</p>
-        </div>
-        <div class="week-card-footer">
-          <button type="button" class="btn-card-qr" onclick="showQrModal(getAbsoluteWeekUrl('week15.html'), '【第 15 週】與自然有約之『小組發表會（場次二）』＆ 共讀總策展')">
-            📱 派卷 QR Code
-          </button>
-          <a href="week15.html" class="btn-card-action">進入填寫 ➔</a>
-        </div>
-      </div>
-
     </div>
 
     <!-- 全站統一版權與研發宣告頁尾 -->
@@ -446,7 +366,7 @@
 </footer>
   </div>
 
-  <script src="assets/js/common.js?v=20261228_v4"></script>
+  <script src="assets/js/common.js?v=20261228_v5"></script>
   <script>
     let currentDispatchTargetUrl = "";
     let currentDispatchTitle = "";
