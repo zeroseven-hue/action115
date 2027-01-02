@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【老師專用】楊光國中小閱讀心得單｜JSON 批次 A4 列印工具</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Microsoft JhengHei", system-ui, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* 老師操作面板（列印時自動隱藏） */
+    .panel {
+      max-width: 960px;
+      margin: 0 auto 24px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      border-left: 6px solid #0f4c81;
+    }
+    .panel h1 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      color: #0f4c81;
+    }
+    .panel p {
+      margin: 0 0 12px;
+      font-size: 0.94rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+    textarea#jsonInput {
+      width: 100%;
+      height: 200px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      padding: 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      resize: vertical;
+      background: #f8fafc;
+    }
+    textarea#jsonInput:focus {
+      outline: none;
+      border-color: #0f4c81;
+      background: #fff;
+    }
+    .btn-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: #0f4c81; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-outline { background: #fff; color: #0f4c81; border: 1.5px solid #0f4c81; }
+    .btn-danger { background: #fee2e2; color: #dc2626; }
+    #statusMsg {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .msg-ok { color: #15803d; }
+    .msg-err { color: #dc2626; }
+
+    /* 螢幕預覽時的 A4 紙張外觀 */
+    #sheetsContainer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .print-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      padding: 10mm 12mm;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      font-family: "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif;
+      color: #000;
+    }
+
+    /* 1:1 學校閱讀心得單樣式（抽出自 sprint.html #printSheet） */
+    .p-stub { font-size: 11pt; margin-bottom: 4px; }
+    .p-stub-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12pt;
+      font-weight: 700;
+      margin: 6px 0 8px;
+      padding-right: 40px;
+    }
+    .p-tear-line {
+      border-top: 1.5px dashed #000;
+      text-align: center;
+      position: relative;
+      margin: 10px 0 12px;
+    }
+    .p-tear-line span {
+      background: #fff;
+      padding: 0 8px;
+      font-size: 9.5pt;
+      position: relative;
+      top: -9px;
+    }
+    .p-title {
+      text-align: center;
+      font-size: 18pt;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin: 0 0 12px;
+    }
+    .p-book-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      table-layout: fixed;
+    }
+    .p-book-table td {
+      border: 1.5px solid #000;
+      padding: 6px 8px;
+      vertical-align: middle;
+      font-size: 11.5pt;
+    }
+    .p-book-label {
+      width: 34px;
+      text-align: center;
+      font-weight: 700;
+      line-height: 1.25;
+      background: #f8f8f8;
+    }
+    .p-box-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+    .p-box-table td {
+      border: 1.5px solid #000;
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+    .p-q-title { font-size: 11.5pt; font-weight: 700; margin-bottom: 6px; }
+    .p-q-ans { font-size: 12pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+    .p-h1 { height: 42mm; }
+    .p-h2 { height: 48mm; }
+    .p-h3 { height: 48mm; }
+    .p-h4 { height: 32mm; }
+    .p-footer { font-size: 10.5pt; line-height: 1.5; margin-top: 6px; }
+
+    /* 列印專用規則 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #sheetsContainer {
+        display: block !important;
+      }
+      .print-page {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="panel no-print">
+    <h1>🖨️ 【老師專用】楊光國中小閱讀心得單｜批次 A4 列印工具</h1>
+    <p>
+      貼上 AI 潤色完成後輸出的 <strong>JSON 陣列</strong>，一鍵產生全班每人一張 1:1 標準 A4 心得單（含抽獎聯、撕線、書目欄、4 大格）。<br />
+      ※ 支援直接貼上帶有 <code>```json ... ```</code> 的 AI 回覆，程式會自動去掉外框。
+    </p>
+
+    <textarea id="jsonInput" placeholder='請在此貼上 JSON 陣列，例如：[{"cls":"701","seat":"1","name":"陳小美","bookTitle":"搶救寂靜","bookAuthor":"...","bookPublisher":"...","bookIsbn":"...","bookSr":"","q1":"...","q2":"...","q3":"...","q4":"..."}]'></textarea>
+
+    <div class="btn-bar">
+      <button type="button" class="btn-primary" onclick="renderSheets()">⚡ 產生全班 A4 預覽</button>
+      <button type="button" class="btn-success" onclick="window.print()">🖨️ 一鍵批次列印全班 (A4)</button>
+      <button type="button" class="btn-outline" onclick="loadSample()">📋 載入範例資料測試</button>
+      <button type="button" class="btn-danger" onclick="clearAll()">🗑️ 清空</button>
+    </div>
+
+    <div id="statusMsg"></div>
+  </div>
+
+  <div id="sheetsContainer"></div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function cleanJsonText(raw) {
+      return raw
+        .trim()
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+    }
+
+    function renderSheets() {
+      const raw = document.getElementById('jsonInput').value;
+      const status = document.getElementById('statusMsg');
+      const container = document.getElementById('sheetsContainer');
+      container.innerHTML = '';
+
+      if (!raw.trim()) {
+        status.className = 'msg-err';
+        status.textContent = '⚠️ 請先貼上 JSON 資料再按產生喔！';
+        return;
+      }
+
+      let list;
+      try {
+        list = JSON.parse(cleanJsonText(raw));
+        if (!Array.isArray(list)) {
+          throw new Error('資料最外層必須是 JSON 陣列 [ ... ]');
+        }
+      } catch (e) {
+        status.className = 'msg-err';
+        status.textContent = '❌ JSON 格式解析失敗：' + e.message;
+        return;
+      }
+
+      if (list.length === 0) {
+        status.className = 'msg-err';
+        status.textContent = '⚠️ JSON 陣列是空的，沒有學生資料。';
+        return;
+      }
+
+      list.forEach((d) => {
+        const cls = d.cls || d.class || d.班級 || '';
+        const seatRaw = String(d.seat ?? d.座號 ?? '').trim();
+        const seat = seatRaw ? (seatRaw.endsWith('號') ? seatRaw : seatRaw + ' 號') : '';
+        const name = d.name || d.studentName || d.姓名 || '';
+        const bookTitle = d.bookTitle || d.書名 || '';
+        const bookAuthor = d.bookAuthor || d.作者 || '';
+        const bookPublisher = d.bookPublisher || d.出版社 || '';
+        const bookIsbn = d.bookIsbn || d.ISBN || d.isbn || '';
+        const bookSr = d.bookSr || d.SR || d.sr || '';
+        const q1 = d.q1 || d.第1格 || '';
+        const q2 = d.q2 || d.第2格 || '';
+        const q3 = d.q3 || d.第3格 || '';
+        const q4 = d.q4 || d.第4格 || '';
+
+        const page = document.createElement('div');
+        page.className = 'print-page';
+        page.innerHTML = `
+          <div class="p-stub">
+            自本學期起，聊書心得單批閱完畢後會蓋上圖書館戳章，請將此聯撕下投入 3F 圖書館參與期末抽獎！
+          </div>
+          <div class="p-stub-info">
+            <span>班級：${escapeHtml(cls)}</span>
+            <span>座號：${escapeHtml(seat)}</span>
+            <span>姓名：${escapeHtml(name)}</span>
+          </div>
+          <div class="p-tear-line">
+            <span>批閱完畢後會蓋上圖書館戳章再撕下，投入 3F 圖書館摸彩箱</span>
+          </div>
+
+          <div class="p-title">桃園市立楊光國民中小學國中部閱讀心得單</div>
+
+          <table class="p-book-table">
+            <tr>
+              <td class="p-book-label">書<br>名</td>
+              <td style="width:24%;">${escapeHtml(bookTitle)}</td>
+              <td class="p-book-label">作<br>者</td>
+              <td style="width:16%;">${escapeHtml(bookAuthor)}</td>
+              <td class="p-book-label">出<br>版<br>社</td>
+              <td style="width:16%;">${escapeHtml(bookPublisher)}</td>
+              <td class="p-book-label">I<br>S<br>B<br>N</td>
+              <td style="width:16%; font-size:10pt; word-break:break-all;">${escapeHtml(bookIsbn)}</td>
+              <td class="p-book-label">SR<br>值</td>
+              <td style="width:8%; text-align:center;">${escapeHtml(bookSr)}</td>
+            </tr>
+          </table>
+
+          <table class="p-box-table">
+            <tr>
+              <td class="p-h1">
+                <div class="p-q-title">◆請將這本書的內容，用自己的話以 50–100 字摘要寫出：</div>
+                <div class="p-q-ans">${escapeHtml(q1)}</div>
+              </td>
+            </tr>
+            <tr>
+              <td class="p-h2">
+                <div class="p-q-title">◆我要分享、推薦、介紹這本書給大家的原因是甚麼？（請適時加入修辭技巧具體描述自身感受）</div>
+                <div class="p-q-ans">${escapeHtml(q2)}</div>
+              </td>
+            </tr>
+            <tr>
+              <td class="p-h3">
+                <div class="p-q-title">◆我的發現推論（推測文中情節可能發展方向，或與自己現在生活經驗的對照）</div>
+                <div class="p-q-ans">${escapeHtml(q3)}</div>
+              </td>
+            </tr>
+            <tr>
+              <td class="p-h4">
+                <div class="p-q-title">◆我看完這本書，想要問作者一個問題：</div>
+                <div class="p-q-ans">${escapeHtml(q4)}</div>
+              </td>
+            </tr>
+          </table>
+
+          <div class="p-footer">
+            完成後，請直接投入 3F 圖書館閱讀心得收取箱內，經圖推師審核通過者，個人即可獲得 16~20 個優點，並協助班級獲取聊書獎章乙枚。
+          </div>
+        `;
+        container.appendChild(page);
+      });
+
+      status.className = 'msg-ok';
+      status.textContent = `✅ 已成功產生 ${list.length} 張 A4 閱讀心得單！請點「🖨️ 一鍵批次列印全班 (A4)」。`;
+    }
+
+    function loadSample() {
+      const sample = [
+        {
+          cls: "701",
+          seat: "1",
+          name: "陳小美",
+          bookTitle: "搶救寂靜",
+          bookAuthor: "戈登．漢普頓",
+          bookPublisher: "大塊文化",
+          bookIsbn: "9789862139876",
+          bookSr: "",
+          q1: "《搶救寂靜》主要在探討噪音汙染與保留自然聲音的議題。我讀了書中的例子，發現現代社會越來越難聽到真正的自然聲音，連山林都常被飛機或道路的聲音打擾，讓我了解到安靜其實是很珍貴的資源。",
+          q2: "讀完這本書，我覺得真正的安靜就像一張溫柔的被子，能讓人安心休息。我想把這本書推薦給每天都在吵雜環境裡念書的同學，因為它會讓你重新注意身邊容易被忽略的聲音。",
+          q3: "對照我平常的生活，我發現自己常常戴耳機聽很大的音樂，卻很少靜下來聽聽校園裡的鳥叫聲。如果未來噪音越來越嚴重，我推測不只人類會很煩躁，野生動物也會受到很大影響。",
+          q4: "身為國中生，除了少製造噪音以外，我們在校園裡還可以怎麼做，讓大家更願意欣賞並保護「安靜」呢？"
+        }
+      ];
+      document.getElementById('jsonInput').value = JSON.stringify(sample, null, 2);
+      renderSheets();
+    }
+
+    function clearAll() {
+      document.getElementById('jsonInput').value = '';
+      document.getElementById('sheetsContainer').innerHTML = '';
+      document.getElementById('statusMsg').textContent = '';
+    }
+  </script>
+</body>
+</html>

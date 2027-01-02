@@ -165,9 +165,10 @@ function doPost(e) {
           }
         } catch (e) {}
 
-        // 重新依班級、座號排序並美化格式
+        // 重新依班級、座號排序並美化格式（動態取得欄數，確保 20 欄分頁不錯位）
         try {
-          var dataRange = sheet.getRange(2, 1, rowCount, 8);
+          var sortCols = Math.max(sheet.getLastColumn(), 8);
+          var dataRange = sheet.getRange(2, 1, rowCount, sortCols);
           dataRange.sort([
             { column: 2, ascending: true },
             { column: 3, ascending: true }
@@ -187,8 +188,10 @@ function doPost(e) {
       }
     }
 
-    // 模式 B：學生送出作答 或 教師手動補登成績 (具備防重複繳交覆蓋與自動美化排序機制)
-    var sheetName = "第" + (data.weekId || "1") + "週作答紀錄";
+    // 模式 B：學生送出作答 或 教師手動補登成績 (具備防重複繳交覆蓋、分段補寫 Upsert 合併與自動美化排序機制)
+    var weekIdStr = String(data.weekId || "1");
+    var isSprintMergedSheet = (weekIdStr === "11-13整合");
+    var sheetName = "第" + weekIdStr + "週作答紀錄";
     var sheet = ss.getSheetByName(sheetName);
     var isNewSheet = false;
 
@@ -198,91 +201,110 @@ function doPost(e) {
     }
 
     // 確保表頭存在且符合美化標準
+    var baseHeaders = [
+      "時間戳記", 
+      "班級", 
+      "座號", 
+      "姓名", 
+      "組別", 
+      "系統初評分數", 
+      "評分明細", 
+      "作答詳情 (JSON 原始紀錄)"
+    ];
+    var sprintExtraHeaders = [
+      "書名",
+      "作者",
+      "出版社",
+      "ISBN",
+      "SR值",
+      "第1格（摘要）",
+      "第2格（推薦與感受）",
+      "第3格（發現推論）",
+      "第4格（想問作者）",
+      "Podcast製作方式",
+      "第1格字數",
+      "Podcast素材稿"
+    ];
+    var expectedHeaders = isSprintMergedSheet ? baseHeaders.concat(sprintExtraHeaders) : baseHeaders;
+
     if (isNewSheet || sheet.getLastRow() === 0) {
-      sheet.appendRow([
-        "時間戳記", 
-        "班級", 
-        "座號", 
-        "姓名", 
-        "組別", 
-        "系統初評分數", 
-        "評分明細", 
-        "作答詳情 (JSON 原始紀錄)"
-      ]);
+      sheet.appendRow(expectedHeaders);
+      formatWeekSheet(sheet);
+    } else if (isSprintMergedSheet && sheet.getLastColumn() < expectedHeaders.length) {
+      // 若為既有舊 8 欄分頁，自動在右側補齊第 9～20 欄表頭
+      sheet.getRange(1, 1, 1, expectedHeaders.length).setValues([expectedHeaders]);
       formatWeekSheet(sheet);
     }
 
     // 確保座號一定是兩位數字串 (如 "01", "02")，並以單引號開頭寫入避免 Google Sheets 自動轉數值抹除前導 0
-    var rawSeatNum = parseInt(data.studentSeat, 10);
+    var rawSeatNum = parseInt(data.studentSeat || data.seat, 10);
     var targetSeat = (!isNaN(rawSeatNum) && rawSeatNum > 0) 
       ? String(rawSeatNum).padStart(2, '0') 
-      : String(data.studentSeat || "").padStart(2, '0');
-    var targetClass = String(data.studentClass || "").trim();
-    var targetName = String(data.studentName || "").trim();
-    var existingRowIndex = -1;
-
-    // 🔍 試算表嚴格保全機制 (絕對保護每位學生，絕不被他人覆蓋)：
-    // 1. 若為「教師手動補登」：以座號為準進行補登或更新
-    // 2. 若為「學生自主繳交」：
-    //    - 僅當「同班級 且 同姓名」時才視為該學生本人重交/修改座號，原地更新該列；
-    //    - 若該座號已存在其他人（姓名不同）：【絕對不可覆蓋他人】，直接新增一列 (appendRow)！
-    //    確保兩位同學的姓名、作答與分數 100% 完整留存於試算表，供教師親自憑姓名核對！
+      : String(data.studentSeat || data.seat || "").padStart(2, '0');
+    var targetClass = String(data.studentClass || data.cls || data.class || "").trim();
+    var targetName = String(data.studentName || data.name || "").trim();
     var isManualGrade = (data.studentGroup === "教師手動補登" || (data.answers && data.answers.manual));
 
-    if (sheet.getLastRow() > 1) {
-      var existingData = sheet.getRange(2, 2, sheet.getLastRow() - 1, 3).getValues(); // 班級(欄2), 座號(欄3), 姓名(欄4)
-      for (var r = 0; r < existingData.length; r++) {
-        var rowClass = String(existingData[r][0]).trim();
-        var rowSeatNum = parseInt(existingData[r][1], 10);
-        var rowSeatStr = (!isNaN(rowSeatNum) && rowSeatNum > 0) ? String(rowSeatNum).padStart(2, '0') : String(existingData[r][1]).trim();
-        var rowName = String(existingData[r][2] || "").trim();
+    // 💡 關鍵：座號加上單引號 "'" 強制 Google Sheets 視為純文字保留 01~35 前導 0
+    var displaySeat = "'" + targetSeat;
+    var timestampNow = data.timestamp || new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' });
+    var resultMessage = "資料已成功儲存至試算表！";
 
-        if (rowClass === targetClass) {
-          if (isManualGrade) {
-            // 教師手動補登：座號相同即更新
-            if (rowSeatStr === targetSeat) {
-              existingRowIndex = r + 2;
-              break;
-            }
-          } else {
-            // 學生自主繳交：必須「姓名完全相同」才視為本人更新覆蓋！
-            // 若姓名不同，絕不覆蓋，保留至全新一列！
-            if (targetName && rowName === targetName) {
-              existingRowIndex = r + 2;
-              break;
+    if (isSprintMergedSheet && !isManualGrade) {
+      // ⚡ 【整合版 1】專屬：20 欄展開 ＋ Upsert 非空白自動合併 ＋ 合併後自動重算完成度初評分
+      var upsertRes = upsertSprintMergedRow(sheet, data, targetClass, targetSeat, displaySeat, targetName, timestampNow);
+      resultMessage = upsertRes.message;
+    } else {
+      var existingRowIndex = -1;
+      if (sheet.getLastRow() > 1) {
+        var existingData = sheet.getRange(2, 2, sheet.getLastRow() - 1, 3).getValues(); // 班級(欄2), 座號(欄3), 姓名(欄4)
+        for (var r = 0; r < existingData.length; r++) {
+          var rowClass = String(existingData[r][0]).trim();
+          var rowSeatNum = parseInt(String(existingData[r][1] || '').replace(/^'/, ''), 10);
+          var rowSeatStr = (!isNaN(rowSeatNum) && rowSeatNum > 0) ? String(rowSeatNum).padStart(2, '0') : String(existingData[r][1] || '').replace(/^'/, '').trim();
+          var rowName = String(existingData[r][2] || "").trim();
+
+          if (rowClass === targetClass) {
+            if (isManualGrade) {
+              if (rowSeatStr === targetSeat) {
+                existingRowIndex = r + 2;
+                break;
+              }
+            } else {
+              if (targetName && rowName === targetName) {
+                existingRowIndex = r + 2;
+                break;
+              }
             }
           }
         }
       }
+
+      var rowValues = [
+        timestampNow,
+        targetClass,
+        displaySeat,
+        targetName,
+        data.studentGroup || "手動補登",
+        data.score,
+        Array.isArray(data.scoreBreakdown) ? data.scoreBreakdown.join("； ") : (data.scoreBreakdown || "教師手動補登"),
+        typeof data.answers === 'object' ? JSON.stringify(data.answers) : (data.answers || "{}")
+      ];
+
+      if (existingRowIndex > 0) {
+        sheet.getRange(existingRowIndex, 1, 1, 8).setValues([rowValues]);
+        resultMessage = "已更新此座號之最新繳交紀錄！";
+      } else {
+        sheet.appendRow(rowValues);
+      }
     }
 
-    // 💡 關鍵：座號加上單引號 "'" 強制 Google Sheets 視為純文字保留 01~35 前導 0
-    var displaySeat = "'" + targetSeat;
-
-    var rowValues = [
-      data.timestamp || new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }),
-      data.studentClass,
-      displaySeat,
-      data.studentName,
-      data.studentGroup || "手動補登",
-      data.score,
-      Array.isArray(data.scoreBreakdown) ? data.scoreBreakdown.join("； ") : (data.scoreBreakdown || "教師手動補登"),
-      typeof data.answers === 'object' ? JSON.stringify(data.answers) : (data.answers || "{}")
-    ];
-
-    if (existingRowIndex > 0) {
-      // 學生重複交卷：自動「更新覆蓋」原有一列，確保試算表每位學生只有一筆最新成績，絕不重複洗板！
-      sheet.getRange(existingRowIndex, 1, 1, 8).setValues([rowValues]);
-    } else {
-      // 全新繳交：新增一列
-      sheet.appendRow(rowValues);
-    }
-
-    // 📊 依「班級 (升冪)」與「座號 (升冪)」自動排序，並套用美化格式
+    // 📊 依「班級 (升冪)」與「座號 (升冪)」自動排序（動態欄數），並套用美化格式
     try {
       if (sheet.getLastRow() > 2) {
         var numRows = sheet.getLastRow() - 1;
-        // 先將 C 欄 (座號) 所有現存座號統一修復為兩位數純文字 ("01"~"35")，防止歷史或舊格式變成數值亂序
+        var totalSortCols = Math.max(sheet.getLastColumn(), 8);
+        // 先將 C 欄 (座號) 所有現存座號統一修復為兩位數純文字 ("01"~"35")
         var seatRange = sheet.getRange(2, 3, numRows, 1);
         var seatVals = seatRange.getValues();
         for (var sIdx = 0; sIdx < seatVals.length; sIdx++) {
@@ -293,10 +315,10 @@ function doPost(e) {
         }
         seatRange.setValues(seatVals);
 
-        var dataRange = sheet.getRange(2, 1, numRows, 8);
+        var dataRange = sheet.getRange(2, 1, numRows, totalSortCols);
         dataRange.sort([
-          { column: 2, ascending: true }, // 依班級排序
-          { column: 3, ascending: true }  // 依座號排序 (純文字 01~35 字典序即自然數序)
+          { column: 2, ascending: true },
+          { column: 3, ascending: true }
         ]);
       }
       formatWeekSheet(sheet);
@@ -306,7 +328,7 @@ function doPost(e) {
 
     return ContentService.createTextOutput(JSON.stringify({
       status: "success",
-      message: existingRowIndex > 0 ? "已更新此座號之最新繳交紀錄！" : "資料已成功儲存至試算表！"
+      message: resultMessage
     })).setMimeType(ContentService.MimeType.JSON);
 
   } catch (error) {
@@ -319,14 +341,318 @@ function doPost(e) {
 
 /**
  * ==========================================================================
- * ✨ 美化專案工作表：100% 復刻第 3 週的高雅綠 (Forest Emerald) 樣式
+ * ⚡ 【整合版 1】11-13整合：分段補寫 Upsert 非空白合併 ＋ 20 欄展開 ＋ 自動重算初評分
+ * 規則：
+ * 1. 同時相容讀取 data.answers（common.js 標準封包）與 data 外層欄位。
+ * 2. 依「班級 + 座號」搜尋既有列：
+ *    - 若找到同班級 + 同座號，且「姓名相同」或「本次未填姓名」或「原列未填姓名」→ 進行非空白合併！
+ *    - 若找到同班級 + 同座號，但兩邊皆有真實姓名且「姓名不同」→ 絕不覆蓋原同學，另存新列！
+ * 3. 本次空白欄位一律保留既有內容，合併後自動重算 q1CharCount、podcastScript、answers JSON 與完成度初評分！
+ * ==========================================================================
+ */
+function upsertSprintMergedRow(sheet, data, targetClass, targetSeat, displaySeat, targetName, timestampNow) {
+  var ansObj = {};
+  if (data.answers) {
+    try {
+      ansObj = (typeof data.answers === 'string') ? JSON.parse(data.answers) : data.answers;
+    } catch (e) {
+      ansObj = {};
+    }
+  }
+  function pick(key, altKey) {
+    var v = (ansObj && ansObj[key] !== undefined && String(ansObj[key]).trim() !== '') ? ansObj[key]
+          : (altKey && ansObj && ansObj[altKey] !== undefined && String(ansObj[altKey]).trim() !== '') ? ansObj[altKey]
+          : (data[key] !== undefined && String(data[key]).trim() !== '') ? data[key]
+          : (altKey && data[altKey] !== undefined && String(data[altKey]).trim() !== '') ? data[altKey]
+          : '';
+    return String(v === null || v === undefined ? '' : v).trim();
+  }
+
+  var incoming = {
+    name: targetName,
+    group: pick('studentGroup', 'group'),
+    bookTitle: pick('bookTitle'),
+    bookAuthor: pick('bookAuthor'),
+    bookPublisher: pick('bookPublisher'),
+    bookIsbn: pick('bookIsbn'),
+    bookSr: pick('bookSr'),
+    q1: pick('q1'),
+    q2: pick('q2'),
+    q3: pick('q3'),
+    q4: pick('q4'),
+    podcastMode: pick('podcastMode')
+  };
+
+  var existingRowIndex = -1;
+  var existingRow = null;
+  var lastRow = sheet.getLastRow();
+
+  if (lastRow > 1) {
+    var allRows = sheet.getRange(2, 1, lastRow - 1, 20).getValues();
+    for (var r = 0; r < allRows.length; r++) {
+      var row = allRows[r];
+      var rowClass = String(row[1] || '').trim();
+      var rowSeatNum = parseInt(String(row[2] || '').replace(/^'/, ''), 10);
+      var rowSeatStr = (!isNaN(rowSeatNum) && rowSeatNum > 0) ? String(rowSeatNum).padStart(2, '0') : String(row[2] || '').replace(/^'/, '').trim();
+      var rowName = String(row[3] || '').trim();
+
+      if (rowClass === targetClass && rowSeatStr === targetSeat) {
+        // 防誤蓋：若兩邊都有姓名且不同人，跳過不覆蓋（另存新列）
+        if (incoming.name !== '' && rowName !== '' && rowName !== incoming.name) {
+          continue;
+        }
+        existingRowIndex = r + 2;
+        existingRow = row;
+        break;
+      }
+    }
+  }
+
+  function mergeField(newVal, oldVal) {
+    var n = String(newVal === null || newVal === undefined ? '' : newVal).trim();
+    var o = String(oldVal === null || oldVal === undefined ? '' : oldVal).trim();
+    return n !== '' ? n : o;
+  }
+
+  var oldAns = {};
+  if (existingRow && existingRow[7]) {
+    try {
+      oldAns = (typeof existingRow[7] === 'string') ? JSON.parse(existingRow[7]) : existingRow[7];
+    } catch (e) {
+      oldAns = {};
+    }
+  }
+
+  var merged = {
+    studentClass: targetClass,
+    studentSeat: targetSeat,
+    studentName: mergeField(incoming.name, existingRow ? existingRow[3] : ''),
+    studentGroup: mergeField(incoming.group, existingRow ? existingRow[4] : ''),
+    bookTitle: mergeField(incoming.bookTitle, existingRow ? (existingRow[8] || oldAns.bookTitle) : ''),
+    bookAuthor: mergeField(incoming.bookAuthor, existingRow ? (existingRow[9] || oldAns.bookAuthor) : ''),
+    bookPublisher: mergeField(incoming.bookPublisher, existingRow ? (existingRow[10] || oldAns.bookPublisher) : ''),
+    bookIsbn: mergeField(incoming.bookIsbn, existingRow ? (String(existingRow[11] || '').replace(/^'/, '') || oldAns.bookIsbn) : ''),
+    bookSr: mergeField(incoming.bookSr, existingRow ? (existingRow[12] || oldAns.bookSr) : ''),
+    q1: mergeField(incoming.q1, existingRow ? (existingRow[13] || oldAns.q1) : ''),
+    q2: mergeField(incoming.q2, existingRow ? (existingRow[14] || oldAns.q2) : ''),
+    q3: mergeField(incoming.q3, existingRow ? (existingRow[15] || oldAns.q3) : ''),
+    q4: mergeField(incoming.q4, existingRow ? (existingRow[16] || oldAns.q4) : ''),
+    podcastMode: mergeField(incoming.podcastMode, existingRow ? (existingRow[17] || oldAns.podcastMode) : 'NotebookLM AI 雙人 Podcast')
+  };
+
+  var q1CharCount = merged.q1.replace(/\s+/g, '').length;
+  var podcastScript = [
+    '【共讀書籍】《' + (merged.bookTitle || '尚未填寫書名') + '》（作者：' + (merged.bookAuthor || '未填') + '／出版社：' + (merged.bookPublisher || '未填') + '）',
+    '【內容摘要】' + merged.q1,
+    '【推薦原因與感受】' + merged.q2,
+    '【生活對照與推論】' + merged.q3,
+    '【想問作者的問題】' + merged.q4,
+    '',
+    '---',
+    '【貼進 NotebookLM 語音摘要「自訂 (Customize)」的專用指令】',
+    '請用「台灣繁體中文口語」錄製一段活潑、適合國中生聽的雙人對談好書 Podcast。請嚴格控制在 90 秒～2 分鐘內俐落收尾（不要講太長），開場快速介紹這本書，接著分享生活中的對照與反思，並重點討論我們「想問作者的問題」！'
+  ].join('\n');
+
+  merged.q1CharCount = String(q1CharCount);
+  merged.podcastScript = podcastScript;
+
+  var evalResult = evaluateMergedSprintRecord(merged);
+  var isbnCell = merged.bookIsbn ? ("'" + merged.bookIsbn.replace(/^'/, '')) : '';
+
+  var fullRow = [
+    timestampNow,
+    merged.studentClass,
+    displaySeat,
+    merged.studentName,
+    merged.studentGroup,
+    evalResult.total,
+    evalResult.breakdown.join('； '),
+    JSON.stringify(merged),
+    merged.bookTitle,
+    merged.bookAuthor,
+    merged.bookPublisher,
+    isbnCell,
+    merged.bookSr,
+    merged.q1,
+    merged.q2,
+    merged.q3,
+    merged.q4,
+    merged.podcastMode,
+    q1CharCount,
+    podcastScript
+  ];
+
+  if (existingRowIndex > 0) {
+    sheet.getRange(existingRowIndex, 1, 1, 20).setValues([fullRow]);
+    return { status: 'merged', row: existingRowIndex, message: '已自動合併先前填寫內容並重新計算完成度初評分！' };
+  } else {
+    sheet.appendRow(fullRow);
+    return { status: 'appended', message: '已新增一筆整合學習單紀錄！' };
+  }
+}
+
+function gasCheckIsNonsense(rawText) {
+  if (!rawText) return false;
+  var text = String(rawText).trim();
+  if (text.length === 0) return false;
+  if (/(.)\1{2,}/.test(text)) return true;
+  var list = [
+    '不知道', '隨便', '沒意見', '看手機', '猜誰', '去玩', '笑死', '無言',
+    '不知道寫啥', '不知寫啥', '哈哈', '啦啦', '喔喔', '誒誒', '欸欸',
+    '可可去誒', '給給高', '隨便寫', '隨便填', '不想寫', '跳過', '無聊',
+    '快去誒', '看誒給給', '猜猜看', '我是誰', '沒有', '沒想法', '不知道啦'
+  ];
+  for (var i = 0; i < list.length; i++) {
+    if (text.indexOf(list[i]) !== -1) return true;
+  }
+  return false;
+}
+
+function evaluateMergedSprintRecord(m) {
+  var baseScore = 78;
+  var bonus = 0;
+  var penalty = 0;
+  var excellentCount = 0;
+  var breakdown = ['🎯 完成度初評基準分 (78分)'];
+  var hasBlank = function(s) { return /＿{2,}|_{2,}/.test(String(s || '')); };
+  var countNonSpace = function(s) { return String(s || '').replace(/\s+/g, '').length; };
+
+  var missingBoxes = [];
+  if (!m.q1) missingBoxes.push('第1格');
+  if (!m.q2) missingBoxes.push('第2格');
+  if (!m.q3) missingBoxes.push('第3格');
+  if (!m.q4) missingBoxes.push('第4格');
+
+  // 書目
+  if (gasCheckIsNonsense(m.bookTitle)) {
+    penalty += 10;
+    breakdown.push('🚨 書名偵測到敷衍/無意義文字 (-10分)');
+  } else if (!m.bookTitle) {
+    penalty += 5;
+    breakdown.push('⚠️ 書名尚未填寫 (-5分)');
+  } else if (m.bookAuthor || m.bookPublisher) {
+    bonus += 2;
+    excellentCount++;
+    breakdown.push('✅ 書目資訊完整 (+2分)');
+  } else {
+    bonus += 1.5;
+    breakdown.push('📘 已填書名 (+1.5分)');
+  }
+
+  // q1
+  var q1Len = countNonSpace(m.q1);
+  if (!m.q1) {
+    penalty += 5;
+    breakdown.push('⏳ 第1格（摘要）尚待補寫 (-5分)');
+  } else if (gasCheckIsNonsense(m.q1)) {
+    penalty += 10;
+    breakdown.push('🚨 第1格偵測到敷衍文字 (-10分)');
+  } else if (hasBlank(m.q1)) {
+    penalty += 5;
+    breakdown.push('🚨 第1格仍有引導底線未改寫 (-5分)');
+  } else if (q1Len >= 50 && q1Len <= 115) {
+    bonus += 4.5;
+    excellentCount++;
+    breakdown.push('✅ 第1格摘要字數達標（' + q1Len + '字）(+4.5分)');
+  } else if (q1Len >= 30) {
+    bonus += 2.5;
+    breakdown.push('⚠️ 第1格摘要 ' + q1Len + ' 字（建議50-100字）(+2.5分)');
+  } else {
+    bonus += 0.5;
+    breakdown.push('⚠️ 第1格摘要僅 ' + q1Len + ' 字 (+0.5分)');
+  }
+
+  // q2
+  var q2Len = countNonSpace(m.q2);
+  var q2Re = /就像|彷彿|難道|不但|而且|一邊|另一邊|推薦|心疼|震撼|感動|反思|深刻|因為|好書|覺得|發現/;
+  if (!m.q2) {
+    penalty += 5;
+    breakdown.push('⏳ 第2格（推薦與修辭）尚待補寫 (-5分)');
+  } else if (gasCheckIsNonsense(m.q2)) {
+    penalty += 10;
+    breakdown.push('🚨 第2格偵測到敷衍文字 (-10分)');
+  } else if (hasBlank(m.q2)) {
+    penalty += 5;
+    breakdown.push('🚨 第2格仍有引導底線未改寫 (-5分)');
+  } else if (q2Len >= 25 && q2Re.test(m.q2)) {
+    bonus += 4.5;
+    excellentCount++;
+    breakdown.push('✅ 第2格字數充足且含修辭感受 (+4.5分)');
+  } else if (q2Len >= 15) {
+    bonus += 2.5;
+    breakdown.push('💡 第2格可再補充具體修辭感受 (+2.5分)');
+  } else {
+    bonus += 1;
+    breakdown.push('⚠️ 第2格內容偏短 (+1分)');
+  }
+
+  // q3
+  var q3Len = countNonSpace(m.q3);
+  var q3Re = /生活|日常|學校|校園|家|習慣|未來|推測|推論|如果|改變|改善|行動|試著|開始|自己|環境|自然/;
+  if (!m.q3) {
+    penalty += 5;
+    breakdown.push('⏳ 第3格（生活推論）尚待補寫 (-5分)');
+  } else if (gasCheckIsNonsense(m.q3)) {
+    penalty += 10;
+    breakdown.push('🚨 第3格偵測到敷衍文字 (-10分)');
+  } else if (hasBlank(m.q3)) {
+    penalty += 5;
+    breakdown.push('🚨 第3格仍有引導底線未改寫 (-5分)');
+  } else if (q3Len >= 25 && q3Re.test(m.q3)) {
+    bonus += 4.5;
+    excellentCount++;
+    breakdown.push('✅ 第3格連結自身經驗且推論具體 (+4.5分)');
+  } else if (q3Len >= 15) {
+    bonus += 2.5;
+    breakdown.push('💡 第3格可再補充生活例子 (+2.5分)');
+  } else {
+    bonus += 1;
+    breakdown.push('⚠️ 第3格內容偏短 (+1分)');
+  }
+
+  // q4
+  var q4Len = countNonSpace(m.q4);
+  var q4Re = /？|\?|請問|為什麼|如何|怎麼|會不會|能不能|如果|作者|您|未來|解決|改善/;
+  if (!m.q4) {
+    penalty += 5;
+    breakdown.push('⏳ 第4格（問作者問題）尚待補寫 (-5分)');
+  } else if (gasCheckIsNonsense(m.q4)) {
+    penalty += 10;
+    breakdown.push('🚨 第4格偵測到敷衍文字 (-10分)');
+  } else if (hasBlank(m.q4)) {
+    penalty += 5;
+    breakdown.push('🚨 第4格仍有引導底線未改寫 (-5分)');
+  } else if (q4Len >= 15 && q4Re.test(m.q4)) {
+    bonus += 3.5;
+    excellentCount++;
+    breakdown.push('✅ 第4格提問具體完整 (+3.5分)');
+  } else if (q4Len >= 8) {
+    bonus += 2;
+    breakdown.push('💡 第4格建議提問更具體 (+2分)');
+  } else {
+    bonus += 1;
+    breakdown.push('⚠️ 第4格問題太簡短 (+1分)');
+  }
+
+  var rawScore = Math.round(baseScore + bonus - penalty);
+  if (rawScore > 94 && (excellentCount < 5 || penalty > 0 || missingBoxes.length > 0)) {
+    rawScore = 93;
+    breakdown.push('📌 (需五項皆達完整標準且零扣分，初評方可超過 94 分)');
+  }
+  var finalScore = Math.max(60, Math.min(100, rawScore));
+  return { total: finalScore, breakdown: breakdown };
+}
+
+/**
+ * ==========================================================================
+ * ✨ 美化專案工作表：100% 復刻第 3 週的高雅綠 (Forest Emerald) 樣式（動態支援 8 欄 / 20 欄）
  * ==========================================================================
  */
 function formatWeekSheet(sheet) {
   if (!sheet) return;
 
   var lastRow = Math.max(sheet.getLastRow(), 2);
-  var lastCol = 8;
+  var lastCol = Math.max(sheet.getLastColumn(), 8);
 
   // 1. 凍結首列與表頭高度
   sheet.setFrozenRows(1);
@@ -432,6 +758,7 @@ function formatAllSheets() {
       if (s.getLastRow() > 2) {
         try {
           var nRows = s.getLastRow() - 1;
+          var sCols = Math.max(s.getLastColumn(), 8);
           var sRange = s.getRange(2, 3, nRows, 1);
           var sVals = sRange.getValues();
           for (var k = 0; k < sVals.length; k++) {
@@ -442,7 +769,7 @@ function formatAllSheets() {
           }
           sRange.setValues(sVals);
 
-          s.getRange(2, 1, nRows, 8).sort([
+          s.getRange(2, 1, nRows, sCols).sort([
             { column: 2, ascending: true },
             { column: 3, ascending: true }
           ]);
@@ -553,7 +880,8 @@ function cleanAllSheetsDuplicates() {
     var name = s.getName();
     if (name.indexOf("作答紀錄") !== -1 && s.getLastRow() > 1) {
       var lastRow = s.getLastRow();
-      var dataRange = s.getRange(2, 1, lastRow - 1, 8);
+      var totalCols = Math.max(s.getLastColumn(), 8);
+      var dataRange = s.getRange(2, 1, lastRow - 1, totalCols);
       var rawRows = dataRange.getValues();
 
       if (rawRows.length === 0) continue;
@@ -621,7 +949,7 @@ function cleanAllSheetsDuplicates() {
       var rowsDiff = rawRows.length - cleanList.length;
       if (rowsDiff > 0 || cleanList.length > 0) {
         // 清除原有資料區域
-        s.getRange(2, 1, lastRow - 1, 8).clearContent();
+        s.getRange(2, 1, lastRow - 1, totalCols).clearContent();
 
         // 重新填入去重後的純淨資料
         var newValues = cleanList.map(function(item) {
@@ -631,7 +959,7 @@ function cleanAllSheetsDuplicates() {
         });
 
         if (newValues.length > 0) {
-          s.getRange(2, 1, newValues.length, 8).setValues(newValues);
+          s.getRange(2, 1, newValues.length, totalCols).setValues(newValues);
         }
 
         formatWeekSheet(s);

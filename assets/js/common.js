@@ -1148,16 +1148,27 @@ const UNIT_EVALUATION_CONFIG = {
  * 5. 🛡️【嚴格守門機制】：非全題特優者，分數嚴格封頂在 93 分以下，絕不輕易給 94 分以上！
  */
 function evaluateUnitWorksheet(weekId, answers) {
-  // ⚡ 【整合版 1】11-13整合：專書閱讀心得 × AI Podcast
+  // ⚡ 【整合版 1】11-13整合：專書閱讀心得 × AI Podcast（完成度初評參考分＋分段補寫健檢）
   if (String(weekId) === '11-13整合') {
     const baseScore = 78;
     let bonus = 0;
     let penalty = 0;
     let excellentCount = 0;
     const coreQuestionsCount = 5;
-    const breakdown = [`🎯 學習單完成與提交基礎分 (${baseScore}分)`];
+    const breakdown = [`🎯 完成度初評基準分 (${baseScore}分)`];
     const hasBlank = (s) => /＿{2,}|_{2,}/.test(String(s || ''));
     const countNonSpace = (s) => String(s || '').replace(/\s+/g, '').length;
+
+    const q1 = (answers.q1 || '').trim();
+    const q2 = (answers.q2 || '').trim();
+    const q3 = (answers.q3 || '').trim();
+    const q4 = (answers.q4 || '').trim();
+    const missingBoxes = [];
+    if (!q1) missingBoxes.push('第 1 格');
+    if (!q2) missingBoxes.push('第 2 格');
+    if (!q3) missingBoxes.push('第 3 格');
+    if (!q4) missingBoxes.push('第 4 格');
+    const filledCount = 4 - missingBoxes.length;
 
     // 1. 書目資訊
     const bTitle = (answers.bookTitle || '').trim();
@@ -1165,124 +1176,134 @@ function evaluateUnitWorksheet(weekId, answers) {
     const bPub = (answers.bookPublisher || '').trim();
     if (checkIsNonsense(bTitle)) {
       penalty += 10;
-      breakdown.push('🚨 書目資訊 [書名] 偵測到敷衍/無意義文字 (-10分)');
+      breakdown.push('🚨 書名偵測到敷衍/無意義文字 (-10分)');
     } else if (!bTitle) {
-      penalty += 5;
-      breakdown.push('⚠️ 書目資訊 [書名] 未填寫留白 (-5分)');
+      if (filledCount < 4) {
+        breakdown.push('⏳ 書名本次未填（若上次已填過，雲端將自動保留）');
+      } else {
+        penalty += 5;
+        breakdown.push('⚠️ 書名尚未填寫 (-5分)');
+      }
     } else if (bAuthor || bPub) {
       bonus += 2;
       excellentCount++;
-      breakdown.push('📚 書目資訊完整（含書名與作者／出版社）(+2分)');
+      breakdown.push('✅ 書目資訊完整（含書名與作者／出版社）(+2分)');
     } else {
       bonus += 1.5;
-      breakdown.push('📘 已填寫書名（作者／出版社可於抄紙本前補上）(+1.5分)');
+      breakdown.push('📘 已填書名（作者／出版社可於抄紙本前補上）(+1.5分)');
     }
 
     // 2. 第 1 格｜50–100 字摘要
-    const q1 = (answers.q1 || '').trim();
     const q1Len = countNonSpace(q1);
-    if (checkIsNonsense(q1)) {
-      penalty += 10;
-      breakdown.push('🚨 第 1 格 [50–100字摘要] 偵測到敷衍/無意義文字 (-10分)');
-    } else if (!q1) {
+    if (!q1) {
       penalty += 5;
-      breakdown.push('⚠️ 第 1 格 [50–100字摘要] 未作答留白 (-5分)');
+      breakdown.push('⏳ 第 1 格（摘要）：本次未填（若上次已交過雲端會自動保留合併；若尚未寫過請記得補寫）');
+    } else if (checkIsNonsense(q1)) {
+      penalty += 10;
+      breakdown.push('🚨 第 1 格（摘要）：偵測到敷衍或無意義重複字，請立即修改 (-10分)');
     } else if (hasBlank(q1)) {
       penalty += 5;
-      breakdown.push('⚠️ 第 1 格仍有引導底線「＿＿＿」未改寫 (-5分)');
+      breakdown.push('🚨 第 1 格（摘要）：還有引導底線「＿＿＿」未改寫成自己的話 (-5分)');
     } else if (q1Len >= 50 && q1Len <= 115) {
       bonus += 4.5;
       excellentCount++;
-      breakdown.push(`🌟 第 1 格 [內容摘要] 符合 50–100 字規範（${q1Len}字）(+4.5分)`);
-    } else if (q1Len >= 30) {
-      bonus += 2;
-      breakdown.push(`📝 第 1 格 [內容摘要] 目前 ${q1Len} 字（建議微調為 50–100 字）(+2分)`);
+      breakdown.push(`✅ 第 1 格（摘要）：目前 ${q1Len} 字，符合圖書館 50–100 字標準！(+4.5分)`);
+    } else if (q1Len >= 30 && q1Len < 50) {
+      bonus += 2.5;
+      breakdown.push(`⚠️ 第 1 格（摘要）：目前僅 ${q1Len} 字，未滿圖書館規定的 50 字（還差 ${50 - q1Len} 字），建議補滿！(+2.5分)`);
+    } else if (q1Len > 115) {
+      bonus += 2.5;
+      breakdown.push(`💡 第 1 格（摘要）：目前 ${q1Len} 字，略超過 100 字，建議適度精簡 (+2.5分)`);
     } else {
-      breakdown.push(`📝 第 1 格 [內容摘要] 目前僅 ${q1Len} 字，字數不足 50 字 (+0分)`);
+      bonus += 0.5;
+      breakdown.push(`⚠️ 第 1 格（摘要）：目前僅 ${q1Len} 字，字數過少（需 50–100 字），請再補充！(+0.5分)`);
     }
 
     // 3. 第 2 格｜推薦原因與修辭感受
-    const q2 = (answers.q2 || '').trim();
     const q2Len = countNonSpace(q2);
     const q2Re = /就像|彷彿|難道|不但|而且|一邊|另一邊|推薦|心疼|震撼|感動|反思|深刻|因為|好書|覺得|發現/;
-    if (checkIsNonsense(q2)) {
-      penalty += 10;
-      breakdown.push('🚨 第 2 格 [推薦原因與修辭] 偵測到敷衍/無意義文字 (-10分)');
-    } else if (!q2) {
+    if (!q2) {
       penalty += 5;
-      breakdown.push('⚠️ 第 2 格 [推薦原因與修辭] 未作答留白 (-5分)');
+      breakdown.push('⏳ 第 2 格（推薦與修辭）：本次未填（若上次已交過雲端會自動保留合併；若尚未寫過請記得補寫）');
+    } else if (checkIsNonsense(q2)) {
+      penalty += 10;
+      breakdown.push('🚨 第 2 格（推薦與修辭）：偵測到敷衍或無意義重複字，請立即修改 (-10分)');
     } else if (hasBlank(q2)) {
       penalty += 5;
-      breakdown.push('⚠️ 第 2 格仍有引導底線「＿＿＿」未改寫 (-5分)');
+      breakdown.push('🚨 第 2 格（推薦與修辭）：還有引導底線「＿＿＿」未改寫成自己的話 (-5分)');
     } else if (q2Len >= 25 && q2Re.test(q2)) {
       bonus += 4.5;
       excellentCount++;
-      breakdown.push('🌟 第 2 格 [推薦原因與感受] 修辭具體且情感真摯 (+4.5分)');
+      breakdown.push('✅ 第 2 格（推薦與修辭）：字數充足且含修辭感受！(+4.5分)');
     } else if (q2Len >= 15) {
       bonus += 2.5;
-      breakdown.push('💡 第 2 格 [推薦原因與感受] 已表達推薦想法 (+2.5分)');
+      breakdown.push('💡 第 2 格（推薦與修辭）：建議再多補充具體修辭感受，正式評分會更高！(+2.5分)');
     } else {
       bonus += 1;
-      breakdown.push('📝 第 2 格 [推薦原因與感受] 內容可再具體補充 (+1分)');
+      breakdown.push('⚠️ 第 2 格（推薦與修辭）：內容偏短，建議多補充！(+1分)');
     }
 
     // 4. 第 3 格｜生活經驗對照與推論
-    const q3 = (answers.q3 || '').trim();
     const q3Len = countNonSpace(q3);
     const q3Re = /生活|日常|學校|校園|家|習慣|未來|推測|推論|如果|改變|改善|行動|試著|開始|自己|環境|自然/;
-    if (checkIsNonsense(q3)) {
-      penalty += 10;
-      breakdown.push('🚨 第 3 格 [生活對照與推論] 偵測到敷衍/無意義文字 (-10分)');
-    } else if (!q3) {
+    if (!q3) {
       penalty += 5;
-      breakdown.push('⚠️ 第 3 格 [生活對照與推論] 未作答留白 (-5分)');
+      breakdown.push('⏳ 第 3 格（生活推論）：本次未填（若上次已交過雲端會自動保留合併；若尚未寫過請記得補寫）');
+    } else if (checkIsNonsense(q3)) {
+      penalty += 10;
+      breakdown.push('🚨 第 3 格（生活推論）：偵測到敷衍或無意義重複字，請立即修改 (-10分)');
     } else if (hasBlank(q3)) {
       penalty += 5;
-      breakdown.push('⚠️ 第 3 格仍有引導底線「＿＿＿」未改寫 (-5分)');
+      breakdown.push('🚨 第 3 格（生活推論）：還有引導底線「＿＿＿」未改寫成自己的話 (-5分)');
     } else if (q3Len >= 25 && q3Re.test(q3)) {
       bonus += 4.5;
       excellentCount++;
-      breakdown.push('🌟 第 3 格 [生活對照與推論] 連結自身經驗且推論具體 (+4.5分)');
+      breakdown.push('✅ 第 3 格（生活推論）：連結自身經驗且推論具體！(+4.5分)');
     } else if (q3Len >= 15) {
       bonus += 2.5;
-      breakdown.push('💡 第 3 格 [生活對照與推論] 已有反思與推論 (+2.5分)');
+      breakdown.push('💡 第 3 格（生活推論）：建議再多補充具體生活例子，正式評分會更高！(+2.5分)');
     } else {
       bonus += 1;
-      breakdown.push('📝 第 3 格 [生活對照與推論] 內容可再具體補充 (+1分)');
+      breakdown.push('⚠️ 第 3 格（生活推論）：內容偏短，建議多補充！(+1分)');
     }
 
     // 5. 第 4 格｜想問作者的問題
-    const q4 = (answers.q4 || '').trim();
     const q4Len = countNonSpace(q4);
     const q4Re = /？|\?|請問|為什麼|如何|怎麼|會不會|能不能|如果|作者|您|未來|解決|改善/;
-    if (checkIsNonsense(q4)) {
-      penalty += 10;
-      breakdown.push('🚨 第 4 格 [想問作者的問題] 偵測到敷衍/無意義文字 (-10分)');
-    } else if (!q4) {
+    if (!q4) {
       penalty += 5;
-      breakdown.push('⚠️ 第 4 格 [想問作者的問題] 未作答留白 (-5分)');
+      breakdown.push('⏳ 第 4 格（問作者問題）：本次未填（若上次已交過雲端會自動保留合併；若尚未寫過請記得補寫）');
+    } else if (checkIsNonsense(q4)) {
+      penalty += 10;
+      breakdown.push('🚨 第 4 格（問作者問題）：偵測到敷衍或無意義重複字，請立即修改 (-10分)');
     } else if (hasBlank(q4)) {
       penalty += 5;
-      breakdown.push('⚠️ 第 4 格仍有引導底線「＿＿＿」未改寫 (-5分)');
+      breakdown.push('🚨 第 4 格（問作者問題）：還有引導底線「＿＿＿」未改寫成自己的話 (-5分)');
     } else if (q4Len >= 15 && q4Re.test(q4)) {
       bonus += 3.5;
       excellentCount++;
-      breakdown.push('🌟 第 4 格 [問作者問題] 提問具思辨深度 (+3.5分)');
+      breakdown.push('✅ 第 4 格（問作者問題）：提問具體完整！(+3.5分)');
     } else if (q4Len >= 8) {
       bonus += 2;
-      breakdown.push('💡 第 4 格 [問作者問題] 已提出具體問題 (+2分)');
+      breakdown.push('💡 第 4 格（問作者問題）：建議把問題問得更具體深入並加上問號！(+2分)');
     } else {
       bonus += 1;
-      breakdown.push('📝 第 4 格 [問作者問題] 問題可再完整一點 (+1分)');
+      breakdown.push('⚠️ 第 4 格（問作者問題）：問題太簡短，請補充完整！(+1分)');
     }
 
     let rawScore = Math.round(baseScore + bonus - penalty);
-    if (rawScore > 94 && (excellentCount < coreQuestionsCount || penalty > 0)) {
+    if (rawScore > 94 && (excellentCount < coreQuestionsCount || penalty > 0 || missingBoxes.length > 0)) {
       rawScore = 93;
-      breakdown.push('📌 (需五項任務皆達特優深入且零扣分，總分方可超過 94 分)');
+      breakdown.push('📌 (需五項皆達完整標準且零扣分，初評方可超過 94 分)');
     }
     const finalScore = Math.max(60, Math.min(100, rawScore));
-    return { total: finalScore, breakdown };
+    return {
+      total: finalScore,
+      breakdown,
+      isPartial: missingBoxes.length > 0,
+      filledCount,
+      missingBoxes
+    };
   }
 
   // 🎧 【整合版 2】14-15互評：Podcast 展演＋單週互評版
@@ -1533,15 +1554,38 @@ async function submitWorksheet(weekId, scoreCalculator) {
     isValid = false;
   }
 
+  const isSprintMerged = (String(weekId) === '11-13整合');
+
   if (!classVal) markInvalid('studentClass');
   if (!seatVal) markInvalid('studentSeat');
-  if (!nameVal || nameVal.length < 2) markInvalid('studentName');
-  if (!groupVal) markInvalid('studentGroup');
 
-  if (!isValid) {
-    alert('⚠️ 請填寫完整的班級、座號、姓名（至少2個字）與組別！');
-    if (firstErrorEl) firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
+  if (!isSprintMerged) {
+    if (!nameVal || nameVal.length < 2) markInvalid('studentName');
+    if (!groupVal) markInvalid('studentGroup');
+    if (!isValid) {
+      alert('⚠️ 請填寫完整的班級、座號、姓名（至少2個字）與組別！');
+      if (firstErrorEl) firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+  } else {
+    if (!isValid) {
+      alert('⚠️ 請先選擇「班級」與「座號」，系統才能幫您存檔與自動合併喔！');
+      if (firstErrorEl) firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (!nameVal || nameVal.length < 2 || !groupVal) {
+      const okSecond = confirm(
+        `📋 偵測到「姓名」或「組別」未填寫。\n\n• 若您是【第二次換平板補寫】，雲端試算表會依「${classVal} 班 ${seatVal} 號」自動保留您第一次填過的姓名與組別，請按「確定」繼續送出！\n• 若您是【第一次填寫】，請按「取消」返回補上姓名與組別！`
+      );
+      if (!okSecond) {
+        const focusEl = (!nameVal || nameVal.length < 2) ? document.getElementById('studentName') : document.getElementById('studentGroup');
+        if (focusEl) {
+          focusEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          focusEl.focus();
+        }
+        return;
+      }
+    }
   }
 
   // 1.2 檢查自我檢核表是否完成自評（防滑水未看題目就交卷）
@@ -1587,7 +1631,7 @@ async function submitWorksheet(weekId, scoreCalculator) {
             ${classVal} 班 <span style="color: #059669;">${seatVal} 號</span>
           </div>
           <div style="font-size: 1.2rem; font-weight: 800; color: #2563EB;">
-            姓名：${nameVal} <span style="font-size: 0.95rem; font-weight: 500; color: #64748B;">(${groupVal})</span>
+            姓名：${nameVal || '（未填，由雲端沿用首次紀錄）'} <span style="font-size: 0.95rem; font-weight: 500; color: #64748B;">(${groupVal || '沿用原組別'})</span>
           </div>
           <p style="font-size: 0.85rem; color: #DC2626; margin-top: 0.6rem; font-weight: 600;">
             ⚠️ 請確認這是您本人的資料！若非本人請點「返回修改」。
@@ -1736,6 +1780,75 @@ function showResultModal(payload, scoreResult) {
   }
 
   const breakdownList = scoreResult.breakdown || [];
+  const isSprint = (String(payload.weekId) === '11-13整合');
+
+  // ⚡ 【整合版 1】專屬彈窗：完成度初評健檢 ＋ 分段不嚇人 ＋ 非正式成績黃底聲明
+  if (isSprint) {
+    const severeItems = breakdownList.filter(b => typeof b === 'string' && b.includes('🚨'));
+    const hasSevere = severeItems.length > 0;
+    const isPartial = Boolean(scoreResult.isPartial);
+    const filledCount = scoreResult.filledCount !== undefined ? scoreResult.filledCount : 4;
+
+    modal.innerHTML = `
+      <div class="modal-content" style="max-width: 560px;">
+        <div class="modal-icon">${hasSevere ? '🚨' : (isPartial ? '💾' : '🎉')}</div>
+        <h2 class="modal-title" style="${hasSevere ? 'color: #DC2626;' : (isPartial ? 'color: #1D4ED8;' : 'color: #15803D;')}">
+          ${hasSevere ? '已送出（偵測到需修改項目）' : (isPartial ? `分段進度已存入雲端！（本次送出 ${filledCount}/4 格）` : '學習單送出成功！')}
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          ${payload.studentClass} 班 ${payload.studentSeat} 號 <strong>${payload.studentName || '（沿用首次姓名）'}</strong> 同學
+        </p>
+
+        ${!hasSevere && isPartial ? `
+          <div class="modal-score-box" style="background: #EFF6FF; border: 2px solid #60A5FA; padding: 1rem;">
+            <div style="font-size: 1.3rem; font-weight: 800; color: #1D4ED8;">✅ 本次送出 ${filledCount}/4 格，下次補寫會自動合併！</div>
+            <div style="font-size: 0.88rem; color: #1E40AF; margin-top: 0.3rem;">雲端試算表已自動保留您先前寫好的格子，並重新計算最新完成度初評分。</div>
+          </div>
+        ` : `
+          <div class="modal-score-box" style="${hasSevere ? 'background: #FEF2F2; border: 2px solid #EF4444;' : 'background: #F0FDF4; border: 2px solid #4ADE80;'}">
+            <div class="modal-score-val" style="${hasSevere ? 'color: #DC2626;' : 'color: #15803D;'}">
+              ${scoreResult.total} <span style="font-size: 1.2rem;">分</span>
+            </div>
+            <div class="modal-score-label" style="font-weight: 800; ${hasSevere ? 'color: #991B1B;' : 'color: #166534;'}">
+              完成度初評【⚠️ 僅為字數與完成度參考分，非最終正式成績】
+            </div>
+          </div>
+        `}
+
+        <div class="modal-msg" style="text-align: left; background: #F8FAFC; padding: 0.85rem; border-radius: 10px; font-size: 0.9rem; margin-bottom: 0.85rem; line-height: 1.65;">
+          <div style="margin-bottom: 0.25rem;">📋 <strong>逐格完成度健檢清單：</strong></div>
+          ${breakdownList.map(b => {
+            if (b.includes('🚨')) return `<div style="color: #DC2626; font-weight: 700;">• ${b}</div>`;
+            if (b.includes('⚠️')) return `<div style="color: #D97706; font-weight: 700;">• ${b}</div>`;
+            if (b.includes('✅')) return `<div style="color: #15803D; font-weight: 600;">• ${b}</div>`;
+            if (b.includes('⏳')) return `<div style="color: #1E40AF;">• ${b}</div>`;
+            return `<div>• ${b}</div>`;
+          }).join('')}
+        </div>
+
+        <div style="background: #FEF3C7; border: 2px solid #F59E0B; border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 1rem; text-align: left; font-size: 0.88rem; color: #92400E; line-height: 1.55;">
+          📌 <strong>老師重要提醒：這個初評只檢查「字數與完成度」，不是你的真正成績喔！</strong><br>
+          後續老師會親自閱讀你寫的<strong>「心得內容好壞、是否切合書本、感受真不真誠」</strong>來打真正的正式分數（隨意湊字數不會高分，用心寫出自己的想法才會拿高分！）。
+        </div>
+
+        <div class="modal-actions" style="flex-direction: column; gap: 0.6rem;">
+          <button type="button" class="btn-submit" style="width: 100%; background: #EA580C; font-weight: 800; padding: 0.78rem; font-size: 0.98rem;" onclick="resetSubmission('${payload.weekId}')">
+            ✏️ 我想再修改／補字（爭取更高分）
+          </button>
+          <div style="display: flex; gap: 0.7rem; width: 100%;">
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="document.getElementById('resultModal').classList.remove('active')">👀 關閉視窗（檢視作答／大字照抄）</button>
+            <a href="index.html" class="btn-secondary" style="flex: 0.6; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">回首頁</a>
+          </div>
+          <button type="button" onclick="startFreshWorksheet('${payload.weekId}')" style="width: 100%; background: #FEE2E2; color: #DC2626; border: 1.5px solid #FCA5A5; border-radius: 10px; padding: 0.75rem; font-weight: 800; font-size: 0.95rem; cursor: pointer;">
+            🔄 確認完成，換下一位同學（清空平板）
+          </button>
+        </div>
+      </div>
+    `;
+    modal.classList.add('active');
+    return;
+  }
+
   const penaltyItems = breakdownList.filter(b => typeof b === 'string' && (b.includes('🚨') || b.includes('⚠️') || b.includes('(-')));
   const hasPenalties = penaltyItems.length > 0;
 

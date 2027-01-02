@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>【行動方程式】整合版 1：專書閱讀心得 × AI Podcast</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261228_v4" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20270102_v7" />
   <script src="assets/js/qrcode.min.js"></script>
   <style>
     :root {
@@ -41,6 +41,8 @@
       opacity: 0.92;
       margin-bottom: 0.35rem;
       font-weight: 600;
+      user-select: none;
+      cursor: default;
     }
     .sprint-hero h1 {
       margin: 0 0 0.4rem;
@@ -52,6 +54,24 @@
       margin: 0;
       font-size: 0.98rem;
       opacity: 0.95;
+    }
+
+    /* 老師隱藏工具列（連點校名 5 下＋通行碼解鎖） */
+    #teacherSecretBar {
+      display: none;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1rem;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }
+    #teacherSecretBar.unlocked {
+      display: flex;
     }
 
     .tip-bar {
@@ -104,6 +124,42 @@
     .sp-card.accent h2 { color: #b45309; }
     .sp-card.green h2 { color: #15803d; }
 
+    /* 收合區塊統一樣式 */
+    .sp-details {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      margin-bottom: 1rem;
+    }
+    .sp-details.blue {
+      background: var(--sp-primary-light);
+      border-color: #7aa7cf;
+    }
+    .sp-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--sp-primary);
+      font-size: 0.96rem;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .sp-details summary::-webkit-details-marker { display: none; }
+    .sp-details summary::before {
+      content: "▶";
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+    }
+    .sp-details[open] summary::before {
+      transform: rotate(90deg);
+    }
+    .sp-details-body {
+      margin-top: 0.85rem;
+    }
+
     .sp-row-book {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -119,7 +175,6 @@
       color: #0f172a;
     }
     .req { color: var(--sp-danger); margin-left: 2px; }
-    .warn-inline { color: #dc2626; font-weight: 800; font-size: 0.86rem; }
     .sp-hint {
       font-size: 0.88rem;
       color: #64748b;
@@ -150,14 +205,6 @@
       background: #fff5f5 !important;
     }
 
-    /* 書目搜尋輔助列 */
-    .lookup-box {
-      background: var(--sp-primary-light);
-      border: 1.5px dashed #7aa7cf;
-      border-radius: 12px;
-      padding: 0.9rem 1rem;
-      margin-bottom: 1rem;
-    }
     .lookup-row {
       display: flex;
       gap: 0.5rem;
@@ -265,7 +312,7 @@
       display: flex;
       gap: 0.65rem;
       flex-wrap: wrap;
-      margin-top: 0.8rem;
+      margin-top: 0.6rem;
     }
     .sp-btn, .sp-btn-link {
       border: none;
@@ -291,6 +338,38 @@
     .sp-btn-outline { background: #fff; color: var(--sp-primary); border: 2px solid var(--sp-primary); }
     .sp-btn-danger-outline { background: #fff; color: var(--sp-danger); border: 1.5px solid #fca5a5; padding: 0.45rem 0.9rem; font-size: 0.88rem; }
 
+    /* 醒目綠色送出大按鈕（獨立樣式，離線開啟也清晰） */
+    .sp-btn-submit-hero {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 14px !important;
+      padding: 1rem 1.8rem !important;
+      font-size: 1.2rem !important;
+      font-weight: 800 !important;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35) !important;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s;
+    }
+    .sp-btn-submit-hero:hover {
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.45) !important;
+    }
+    .sp-btn-submit-hero:active {
+      transform: scale(0.98);
+    }
+    .progress-summary-bar {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.5;
+    }
+
     #previewBox {
       background: var(--sp-primary-light);
       border: 1.5px dashed var(--sp-primary);
@@ -304,18 +383,7 @@
       line-height: 1.6;
     }
 
-    .footer-tools {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 0.8rem;
-      font-size: 0.86rem;
-      color: #64748b;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-    }
-
-    /* 大字照抄模式（使用獨立 class 避免與 style.css .modal-content 衝突） */
+    /* 大字照抄模式 */
     .copy-modal-backdrop {
       display: none;
       position: fixed;
@@ -390,7 +458,7 @@
         margin: 0 !important;
         color: #000 !important;
       }
-      .navbar, .no-print, .modal-overlay, .copy-modal-backdrop, #submittedNoticeBanner, footer, #btnNextStudentInline {
+      .navbar, .no-print, .modal-overlay, .copy-modal-backdrop, #submittedNoticeBanner, footer, #btnNextStudentInline, #teacherSecretBar {
         display: none !important;
       }
       #printSheet {
@@ -484,17 +552,28 @@
 
   <div class="container no-print">
     <div class="sprint-hero">
-      <div class="school-tag">桃園市楊光國民中學 115 學年度第一學期 彈性學習課程【行動方程式】</div>
+      <!-- 老師隱藏入口：連續點擊這行校名 5 下，輸入通行碼（預設 701）即可展開老師工具列 -->
+      <div class="school-tag" id="secretSchoolTag" onclick="handleSecretTap()">桃園市楊光國民中學 115 學年度第一學期 彈性學習課程【行動方程式】</div>
       <h1>⚡ 【整合版 1】專書閱讀心得 × AI Podcast</h1>
       <p>一魚兩吃｜寫完這 4 格＝學校閱讀心得單（16～20 優點）＋ NotebookLM 雙人 Podcast 素材！</p>
     </div>
 
-    <div class="tip-bar">
-      <span>🎤 <strong>iPad 加速秘訣：</strong>點鍵盤右下角「麥克風」直接用說的輸入，改錯字只要 1 分鐘！</span>
-      <span>💾 所有打字內容自動暫存本機，斷網也不怕遺失</span>
+    <!-- 老師隱藏工具列（平時隱藏，不干擾學生） -->
+    <div id="teacherSecretBar">
+      <span>🔑 <strong>老師模式已解鎖</strong>（學生預設看不到此列）</span>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="teacher-print.html" target="_blank" class="sp-btn sp-btn-success" style="padding:0.4rem 0.85rem; font-size:0.86rem;">🖨️ 開啟批次 A4 列印工具</a>
+        <button type="button" class="sp-btn sp-btn-danger-outline" onclick="startFreshWorksheet('11-13整合')" style="background:#fff; padding:0.4rem 0.85rem; font-size:0.86rem;">🔄 強制清空平板</button>
+        <button type="button" class="sp-btn sp-btn-dark" onclick="lockTeacherBar()" style="padding:0.4rem 0.85rem; font-size:0.86rem;">✖ 隱藏</button>
+      </div>
     </div>
 
-    <!-- 隱藏欄位：同步送入 Google 試算表方便老師一鍵產生全組 Podcast -->
+    <div class="tip-bar">
+      <span>🎤 <strong>iPad 加速秘訣：</strong>點鍵盤右下角「麥克風」語音輸入用講的，改錯字只要 1 分鐘！</span>
+      <span>💾 下課前直接按最下方<strong>綠色「確認送出」</strong>即可存進老師試算表！</span>
+    </div>
+
+    <!-- 隱藏欄位：同步送入 Google 試算表方便老師課後批次處理 -->
     <input type="hidden" id="podcastScript" name="podcastScript" value="" />
     <input type="hidden" id="q1CharCount" name="q1CharCount" value="0" />
 
@@ -531,20 +610,22 @@
       </div>
 
       <div class="traffic-guard-box">
-        🚦 <strong>防斷網秘訣：</strong>同組若看同一本書，只要派<strong>「組長 1 台平板」</strong>查書或開 HyRead 就好，其他組員直接照填書名，全班才不會同時擠進網站被踢出去！
+        🚦 <strong>防斷網秘訣：</strong>同組若看同一本書，只要派<strong>「組長 1 台平板」</strong>點開下方查書小幫手就好，其他組員直接照填書名，全班才不會塞車！
       </div>
 
-      <!-- 書目自動查詢小幫手（免扣老師任何容量，免費公開書目 API） -->
-      <div class="lookup-box">
-        <label class="sp-label" for="bookSearch">🔍 書目自動查詢小幫手（輸入書名或 ISBN 幫你查作者、出版社與 ISBN）</label>
-        <p class="sp-hint">免登入、不扣老師容量；若查不到或網路塞車，<strong>先填「書名」就能開始寫心得並送出</strong>，其他欄位等抄紙本前再補上即可！</p>
-        <div class="lookup-row">
-          <input type="text" id="bookSearch" class="sp-input" placeholder="例如：氣候緊急時代 或 978..." />
-          <button type="button" id="lookupBtn" class="sp-btn sp-btn-primary" onclick="lookupBook()">🔍 自動查書</button>
+      <!-- 書目自動查詢小幫手（預設收合，需要查書再展開） -->
+      <details class="sp-details blue">
+        <summary>🔍 需要自動查書？（同組派組長 1 人點此展開，查詢作者、出版社與 ISBN）</summary>
+        <div class="sp-details-body">
+          <p class="sp-hint">免登入、不扣老師容量；若查不到或網路塞車，<strong>先填「書名」就能開始寫心得並送出</strong>，其他欄位等抄紙本前再補上即可！</p>
+          <div class="lookup-row">
+            <input type="text" id="bookSearch" class="sp-input" placeholder="例如：氣候緊急時代 或 978..." />
+            <button type="button" id="lookupBtn" class="sp-btn sp-btn-primary" onclick="lookupBook()">🔍 自動查書</button>
+          </div>
+          <div id="lookupMsg" class="sp-hint" style="margin-top:0.4rem; margin-bottom:0;"></div>
+          <div id="lookupResults"></div>
         </div>
-        <div id="lookupMsg" class="sp-hint" style="margin-top:0.4rem; margin-bottom:0;"></div>
-        <div id="lookupResults"></div>
-      </div>
+      </details>
 
       <div class="sp-row-book sp-field">
         <div>
@@ -575,16 +656,16 @@
     <!-- 2. 學校閱讀心得單 4 大格 -->
     <section class="sp-card accent">
       <h2>
-        <span>2. 閱讀心得四格填空（24 種不撞款句型，記得把「＿＿＿」改成自己的話！）</span>
+        <span>2. 閱讀心得四格填空（寫幾格都能先送出，下次補寫會自動合併！）</span>
         <button type="button" class="sp-btn sp-btn-purple" onclick="randomizeAllTemplates()">🎲 四格一鍵隨機抽句型</button>
       </h2>
       <p class="sp-hint" style="margin-bottom:0.9rem;">💡 <strong>防撞文小技巧：</strong>同組同學請各自挑不同按鈕，或點紫色「🎲 隨機抽一句」，寫出來保證獨一無二！</p>
 
       <!-- 第 1 格 -->
       <div class="sp-field">
-        <label class="sp-label" for="q1">◆ 第 1 格｜請將這本書的內容，用自己的話以 50–100 字摘要寫出：<span class="req">*</span></label>
+        <label class="sp-label" for="q1">◆ 第 1 格｜請將這本書的內容，用自己的話以 50–100 字摘要寫出：</label>
         <div class="chip-group" id="chips-q1"></div>
-        <textarea id="q1" class="sp-textarea" rows="3" placeholder="點上方任一按鈕帶入開頭，或直接用自己的話寫出 50–100 字摘要..." required></textarea>
+        <textarea id="q1" class="sp-textarea" rows="3" placeholder="點上方任一按鈕帶入開頭，或直接用自己的話寫出 50–100 字摘要..."></textarea>
         <div class="counter-row">
           <span id="q1Badge" class="badge badge-warn">目前 0 字（需 50–100 字）</span>
           <span id="q1BlankWarn" class="badge badge-danger" style="display:none;">⚠️ 還有「＿＿＿」還沒改掉喔！</span>
@@ -593,9 +674,9 @@
 
       <!-- 第 2 格 -->
       <div class="sp-field">
-        <label class="sp-label" for="q2">◆ 第 2 格｜我要分享、推薦、介紹這本書給大家的原因是甚麼？（請適時加入修辭技巧具體描述自身感受）<span class="req">*</span></label>
+        <label class="sp-label" for="q2">◆ 第 2 格｜我要分享、推薦、介紹這本書給大家的原因是甚麼？（請適時加入修辭技巧具體描述自身感受）</label>
         <div class="chip-group" id="chips-q2"></div>
-        <textarea id="q2" class="sp-textarea" rows="3" placeholder="試著加入譬喻、設問、排比、擬人、映襯或誇飾，寫出你的感受與推薦對象..." required></textarea>
+        <textarea id="q2" class="sp-textarea" rows="3" placeholder="試著加入譬喻、設問、排比、擬人、映襯或誇飾，寫出你的感受與推薦對象..."></textarea>
         <div class="counter-row">
           <span id="q2Count" class="sp-hint" style="margin:0;">目前 0 字</span>
           <span id="q2BlankWarn" class="badge badge-danger" style="display:none;">⚠️ 還有「＿＿＿」還沒改掉喔！</span>
@@ -604,9 +685,9 @@
 
       <!-- 第 3 格 -->
       <div class="sp-field">
-        <label class="sp-label" for="q3">◆ 第 3 格｜我的發現推論（推測文中情節可能發展方向，或與自己現在生活經驗的對照）<span class="req">*</span></label>
+        <label class="sp-label" for="q3">◆ 第 3 格｜我的發現推論（推測文中情節可能發展方向，或與自己現在生活經驗的對照）</label>
         <div class="chip-group" id="chips-q3"></div>
-        <textarea id="q3" class="sp-textarea" rows="3" placeholder="想想這本書跟你的校園、家庭或日常習慣有什麼關係？如果不改變未來會怎樣？" required></textarea>
+        <textarea id="q3" class="sp-textarea" rows="3" placeholder="想想這本書跟你的校園、家庭或日常習慣有什麼關係？如果不改變未來會怎樣？"></textarea>
         <div class="counter-row">
           <span id="q3Count" class="sp-hint" style="margin:0;">目前 0 字</span>
           <span id="q3BlankWarn" class="badge badge-danger" style="display:none;">⚠️ 還有「＿＿＿」還沒改掉喔！</span>
@@ -615,62 +696,85 @@
 
       <!-- 第 4 格 -->
       <div class="sp-field">
-        <label class="sp-label" for="q4">◆ 第 4 格｜我看完這本書，想要問作者一個問題：<span class="req">*</span></label>
+        <label class="sp-label" for="q4">◆ 第 4 格｜我看完這本書，想要問作者一個問題：</label>
         <p class="sp-hint">小提醒：問跟書中內容、反方觀點或未來解方有關的問題，圖推師更愛，AI Podcast 聊起來也超精彩！</p>
         <div class="chip-group" id="chips-q4"></div>
-        <textarea id="q4" class="sp-textarea" rows="2" placeholder="輸入你想問作者的問題..." required></textarea>
+        <textarea id="q4" class="sp-textarea" rows="2" placeholder="輸入你想問作者的問題..."></textarea>
         <div class="counter-row">
           <span id="q4Count" class="sp-hint" style="margin:0;">目前 0 字</span>
           <span id="q4BlankWarn" class="badge badge-danger" style="display:none;">⚠️ 還有「＿＿＿」還沒改掉喔！</span>
         </div>
       </div>
 
-      <!-- 輸出雙模式按鈕 -->
-      <div class="btn-row">
-        <button type="button" class="sp-btn sp-btn-accent" onclick="updatePreview()">✨ 預覽 AI Podcast 素材</button>
-        <button type="button" class="sp-btn sp-btn-outline" onclick="copyPodcastScript()">📋 一鍵複製（貼 NotebookLM）</button>
-        <button type="button" class="sp-btn sp-btn-dark" onclick="openCopyModal()">📝 大字照抄模式（抄紙本）</button>
-        <button type="button" class="sp-btn sp-btn-success" onclick="printSchoolSheet()">🖨️ 1:1 列印心得單</button>
-      </div>
-
-      <div id="previewBox">填完上面 4 格後，按「✨ 預覽 AI Podcast 素材」可查看含 90～120 秒繁中電台指令的完整稿；按「📝 大字照抄模式」可放大文字方便抄進學校紙本心得單！</div>
+      <!-- 輸出雙模式按鈕（預設收合，提早寫完或有需要的同學再展開） -->
+      <details class="sp-details" style="margin-top: 1.15rem; margin-bottom: 0;">
+        <summary>🏁 提早寫完或想先預覽？（點此展開：Podcast 素材預覽／大字照抄／列印）</summary>
+        <div class="sp-details-body">
+          <div class="btn-row">
+            <button type="button" class="sp-btn sp-btn-accent" onclick="updatePreview()">✨ 預覽 AI Podcast 素材</button>
+            <button type="button" class="sp-btn sp-btn-outline" onclick="copyPodcastScript()">📋 一鍵複製（貼 NotebookLM）</button>
+            <button type="button" class="sp-btn sp-btn-dark" onclick="openCopyModal()">📝 大字照抄模式（抄紙本）</button>
+            <button type="button" class="sp-btn sp-btn-success" onclick="printSchoolSheet()">🖨️ 1:1 列印心得單</button>
+          </div>
+          <div id="previewBox">填完上面 4 格後，按「✨ 預覽 AI Podcast 素材」可查看含 90～120 秒繁中電台指令的完整稿；按「📝 大字照抄模式」可放大文字方便抄進學校紙本心得單！</div>
+        </div>
+      </details>
     </section>
 
-    <!-- 3. 小組 Podcast 製作方式與正式送出 -->
+    <!-- 3. 正式交卷區（進度提示＋醒目綠色大按鈕） -->
     <section class="sp-card green">
-      <h2>3. 小組 Podcast 製作方式與正式交卷</h2>
-      <p class="sp-hint">
-        💡 <strong>重要提醒：</strong>閱讀心得<strong>每人交一張</strong>拿優點；若學校帳號無法開啟 NotebookLM，<strong>只要全組同學都按下方按鈕送出</strong>，老師後台就能一鍵彙整全組心得幫你們生成雙人 Podcast！
-      </p>
-      <div class="radio-group sp-field">
-        <label class="radio-box">
-          <input type="radio" name="podcastMode" value="NotebookLM AI 雙人 Podcast" checked />
-          <strong>軌道 A：NotebookLM AI 雙人 Podcast（主力推薦）</strong><br />
-          <span class="sp-hint">複製上方素材貼入 NotebookLM 生成 90～120 秒繁中語音（或由老師後台統一彙整生成）</span>
-        </label>
-        <label class="radio-box">
-          <input type="radio" name="podcastMode" value="iPad 真人錄音對談" />
-          <strong>軌道 B：iPad 真人錄音對談（自由加分）</strong><br />
-          <span class="sp-hint">用 iPad「語音備忘錄」錄製 60～90 秒雙人聊書電台</span>
-        </label>
+      <h2>3. 確認進度並送出學習單</h2>
+
+      <!-- 即時進度提示列（自動偵測已完成哪幾格） -->
+      <div id="progressSummaryBar" class="progress-summary-bar">
+        📊 目前進度：尚未填寫（填完 1～4 格或寫到哪都能先按下方綠色按鈕送出！）
       </div>
 
-      <div class="submit-section" style="margin: 1.4rem 0 0.5rem;">
-        <button type="button" id="submitBtn" class="btn-submit" onclick="handleSprintSubmit()">🚀 送出「心得＋Podcast 整合學習單」</button>
+      <!-- 醒目綠色送出按鈕 -->
+      <div class="submit-section" style="margin: 1rem 0 0.6rem; display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:center; align-items:stretch;">
+        <button type="button" id="submitBtn" class="sp-btn-submit-hero" onclick="handleSprintSubmit()" style="flex:1; min-width:260px;">
+          🚀 確認送出「心得學習單」
+        </button>
+        <button type="button" class="sp-btn sp-btn-outline" onclick="copyCurrentDraft()" style="padding:0.9rem 1.2rem; font-size:0.98rem;">
+          📋 一鍵複製草稿備份
+        </button>
       </div>
+      <p class="sp-hint" style="text-align:center; margin-top:0.3rem;">
+        💡 <strong>打鐘前 2 分鐘：</strong>還沒寫完也能直接按上方<strong>綠色大按鈕</strong>先存進老師試算表（下次補寫會自動合併）！
+      </p>
+
+      <!-- 不是每個人都要用的 Podcast 選項：預設收合 -->
+      <details class="sp-details" style="margin-top: 1rem; margin-bottom: 0;">
+        <summary>🎙️ 選用：需要調整「小組 Podcast 製作方式」？（預設為老師課後統一生成，免動可略過）</summary>
+        <div class="sp-details-body">
+          <div class="radio-group sp-field">
+            <label class="radio-box">
+              <input type="radio" name="podcastMode" value="NotebookLM AI 雙人 Podcast" checked />
+              <strong>軌道 A：NotebookLM AI 雙人 Podcast（主力推薦）</strong><br />
+              <span class="sp-hint">全組送出後，由老師統一彙整全組觀點生成 90～120 秒繁中語音</span>
+            </label>
+            <label class="radio-box">
+              <input type="radio" name="podcastMode" value="iPad 真人錄音對談" />
+              <strong>軌道 B：iPad 真人錄音對談（自由加分）</strong><br />
+              <span class="sp-hint">用 iPad「語音備忘錄」錄製後，下課前用 AirDrop 傳給老師或上傳至 Classroom</span>
+            </label>
+          </div>
+        </div>
+      </details>
     </section>
 
-    <!-- 4. 下節課銜接 -->
+    <!-- 4. 下節課銜接 ＋ 共用平板清空（直接顯示，不收合） -->
     <section class="sp-card">
-      <h2>4. 下一節課：好書 Podcast 展演與單週互評</h2>
-      <p class="sp-hint">提早完成心得與送出的同學，請先抄寫學校紙本心得單（投入 3F 圖書館收取箱），也可以先預覽下節課的互評單：</p>
-      <div class="btn-row">
+      <h2>4. 下一節課銜接 ＆ 共用平板清空交接</h2>
+      <div class="btn-row" style="justify-content:space-between; align-items:center;">
         <a class="sp-btn-link sp-btn-primary" href="sprint-review.html">🎧 前往【整合版 2】Podcast 展演＋單週互評版 ➔</a>
+        <button type="button" class="sp-btn sp-btn-danger-outline" onclick="startFreshWorksheet('11-13整合')" style="padding:0.65rem 1.1rem; font-size:0.95rem; font-weight:800;">
+          🔄 換下一位同學（清空平板）
+        </button>
       </div>
-      <div class="footer-tools">
-        <span>📌 紙本心得單請交給小老師收齊，統一投入 3F 圖書館收取箱拿 16～20 優點！</span>
-        <button type="button" class="sp-btn sp-btn-danger-outline" onclick="startFreshWorksheet('11-13整合')">🗑️ 換下一位同學（清除重填）</button>
-      </div>
+      <p class="sp-hint" style="margin-top:0.75rem; margin-bottom:0;">
+        📌 <strong>交接提醒：</strong>確認自己已經按過「🚀 確認送出」後，再點右邊紅色「換下一位同學」清空畫面交給下一個人喔！
+      </p>
     </section>
 
     <!-- 頁尾快捷清空鈕（交卷後自動顯示） -->
@@ -687,6 +791,9 @@
       <div class="copy-modal-header">
         <h2 style="margin:0; color:#0f4c81;">📝 紙本心得單「大字照抄模式」</h2>
         <button type="button" class="sp-btn sp-btn-dark" onclick="closeCopyModal()">✖ 關閉回到填寫畫面</button>
+      </div>
+      <div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:10px 12px; border-radius:8px; margin-bottom:12px; font-weight:700; font-size:0.95rem;">
+        📌 抄寫前請先確認紙本最上方的「摸彩聯」也有寫上班級、座號、姓名喔！
       </div>
       <div id="copyModalBody"></div>
     </div>
@@ -755,10 +862,35 @@
     </div>
   </div>
 
-  <script src="assets/js/common.js?v=20261228_v4"></script>
+  <script src="assets/js/common.js?v=20270102_v7"></script>
   <script>
     const WEEK_ID = '11-13整合';
     const BOOK_CACHE_PREFIX = 'action115_book_cache_';
+
+    // 老師隱藏入口（連點校名 5 下，預設通行碼 701）
+    const TEACHER_PASSCODE = '701';
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+
+    function handleSecretTap() {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        const code = prompt('🔑 請輸入老師通行碼以開啟隱藏工具列：');
+        if (code === TEACHER_PASSCODE) {
+          document.getElementById('teacherSecretBar').classList.add('unlocked');
+        } else if (code !== null) {
+          alert('通行碼錯誤。');
+        }
+      } else {
+        secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2000);
+      }
+    }
+
+    function lockTeacherBar() {
+      document.getElementById('teacherSecretBar').classList.remove('unlocked');
+    }
 
     // 24 種不撞款引導句型庫（每格 6 種）
     const TEMPLATES = {
@@ -889,6 +1021,34 @@
 
       const q1CountEl = document.getElementById('q1CharCount');
       if (q1CountEl) q1CountEl.value = String(q1Len);
+
+      // 即時更新送出按鈕上方的進度提示列
+      const doneList = [];
+      const todoList = [];
+      ['q1', 'q2', 'q3', 'q4'].forEach((id, idx) => {
+        const val = document.getElementById(id).value.trim();
+        if (val.length > 0) doneList.push(`第${idx + 1}格`);
+        else todoList.push(`第${idx + 1}格`);
+      });
+      const bar = document.getElementById('progressSummaryBar');
+      if (bar) {
+        if (doneList.length === 4) {
+          bar.style.background = '#dcfce7';
+          bar.style.borderColor = '#4ade80';
+          bar.style.color = '#166534';
+          bar.textContent = '🎉 進度：第 1、2、3、4 格全部完成！可以直接按下方綠色按鈕送出囉！';
+        } else if (doneList.length === 0) {
+          bar.style.background = '#eff6ff';
+          bar.style.borderColor = '#93c5fd';
+          bar.style.color = '#1e3a8a';
+          bar.textContent = '📊 目前進度：尚未填寫（填完 1～4 格或寫到哪都能先按下方綠色按鈕送出！）';
+        } else {
+          bar.style.background = '#fffbeb';
+          bar.style.borderColor = '#fcd34d';
+          bar.style.color = '#92400e';
+          bar.textContent = `📊 目前進度：已完成【${doneList.join('、')}】✅ ｜ 尚未填寫【${todoList.join('、')}】⏳`;
+        }
+      }
     }
 
     function renderBookResults(items, msgEl, boxEl) {
@@ -931,7 +1091,6 @@
       }
     }
 
-    // 書目自動查詢（快取 + Google Books + Open Library 雙援備援，完全免費不扣老師容量）
     let lookupCooldown = false;
     async function lookupBook() {
       const q = document.getElementById('bookSearch').value.trim() || document.getElementById('bookTitle').value.trim();
@@ -945,7 +1104,6 @@
       }
       if (lookupCooldown) return;
 
-      // 先查本地快取，減少對外部 API 的重複請求
       const cacheKey = BOOK_CACHE_PREFIX + q.toLowerCase();
       try {
         const cached = localStorage.getItem(cacheKey);
@@ -988,7 +1146,6 @@
         }
       } catch (e) {}
 
-      // 若 Google Books 查無或 429 忙碌，自動備援查詢 Open Library
       if (normalized.length === 0) {
         try {
           const olRes = await fetchWithTimeout(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=4`, 6000);
@@ -1081,6 +1238,33 @@
       syncHiddenFields();
     }
 
+    function copyCurrentDraft() {
+      const d = getFormData();
+      const draftText = [
+        `【行動方程式閱讀心得草稿】`,
+        `班級座號姓名：${d.cls || ''} ${d.seat ? d.seat + '號' : ''} ${d.studentName || ''}（${d.group || '未選組'}）`,
+        `書名：${d.bookTitle || '（未填）'}`,
+        `作者：${d.bookAuthor || '（未填）'}｜出版社：${d.bookPublisher || '（未填）'}｜ISBN：${d.bookIsbn || '（未填）'}`,
+        ``,
+        `◆ 第 1 格（摘要）：${d.q1 || '（尚未填寫）'}`,
+        `◆ 第 2 格（推薦與感受）：${d.q2 || '（尚未填寫）'}`,
+        `◆ 第 3 格（發現推論）：${d.q3 || '（尚未填寫）'}`,
+        `◆ 第 4 格（想問作者）：${d.q4 || '（尚未填寫）'}`
+      ].join('\n');
+
+      navigator.clipboard.writeText(draftText).then(() => {
+        alert('✅ 已複製目前草稿！\n\n如果下課前來不及送出，可以先貼到 iPad 備忘錄或 Google Classroom 留底。');
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = draftText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('✅ 已複製目前草稿！可以先貼到備忘錄留底。');
+      });
+    }
+
     function copyPodcastScript() {
       if (!checkBlanksBeforeAction()) return;
       const text = buildPodcastText(getFormData());
@@ -1152,30 +1336,48 @@
 
     function handleSprintSubmit() {
       const bookTitleEl = document.getElementById('bookTitle');
-      if (!bookTitleEl.value.trim()) {
-        alert('⚠️ 請先填寫「書名」再送出學習單喔！');
+      const bookTitleVal = bookTitleEl.value.trim();
+
+      const doneQ = [];
+      const emptyQ = [];
+      ['q1', 'q2', 'q3', 'q4'].forEach((id, idx) => {
+        if (document.getElementById(id).value.trim()) doneQ.push(`第 ${idx + 1} 格`);
+        else emptyQ.push(`第 ${idx + 1} 格`);
+      });
+
+      if (!bookTitleVal && doneQ.length === 0) {
+        alert('⚠️ 您尚未填寫書名與任何一格心得喔！請至少填寫部分內容再按送出。');
         bookTitleEl.focus();
         bookTitleEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
 
-      const emptyQ = [];
-      ['q1', 'q2', 'q3', 'q4'].forEach((id, idx) => {
-        if (!document.getElementById(id).value.trim()) emptyQ.push(`第 ${idx + 1} 格`);
-      });
-      if (emptyQ.length > 0) {
-        alert(`⚠️ 尚有必填心得格未填寫：${emptyQ.join('、')}`);
-        return;
+      if (!bookTitleVal) {
+        const okNoTitle = confirm(
+          '📘 您目前尚未填寫「書名」。\n\n• 若您是【第二次換平板補寫心得】，試算表會自動保留您第一次填過的書名，請按「確定」直接送出！\n• 若您是【第一次填寫】，請按「取消」回去填上書名！'
+        );
+        if (!okNoTitle) {
+          bookTitleEl.focus();
+          bookTitleEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
       }
 
       if (!checkBlanksBeforeAction()) return;
 
-      const d = getFormData();
-      const q1Len = countChars(d.q1);
-      if (q1Len < 50) {
-        if (!confirm(`第 1 格摘要目前只有 ${q1Len} 字，還沒滿 50 字，可能無法通過圖書館審核拿優點喔！\n確定要先送出嗎？`)) {
-          document.getElementById('q1').focus();
+      if (emptyQ.length > 0) {
+        const doneText = doneQ.length > 0 ? doneQ.join('、') : '無';
+        if (!confirm(`📊 目前完成狀態：\n✅ 已完成：${doneText}\n⏳ 尚未完成：${emptyQ.join('、')}\n\n確定要先送出已寫好的部分存檔嗎？（下次補寫會自動合併！）\n• 先送出存檔 → 按「確定」\n• 繼續把剩下的寫完 → 按「取消」`)) {
           return;
+        }
+      } else {
+        const d = getFormData();
+        const q1Len = countChars(d.q1);
+        if (q1Len < 50) {
+          if (!confirm(`第 1 格摘要目前只有 ${q1Len} 字（圖書館審核標準為 50–100 字）。\n\n如果快下課了，按「確定」還是可以先送出備份到老師的試算表，之後再補寫；想繼續寫請按「取消」！`)) {
+            document.getElementById('q1').focus();
+            return;
+          }
         }
       }
 
